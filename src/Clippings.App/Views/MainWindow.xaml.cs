@@ -209,6 +209,12 @@ public partial class MainWindow : Window
     private void OnFullScreenRecordingClick(object sender, RoutedEventArgs e)
         => _ = _recording.StartFullScreenAsync();
 
+    private void OnScrollingCaptureClick(object sender, RoutedEventArgs e)
+        => _ = _services.GetRequiredService<ScrollingCaptureService>().CaptureScrollingAsync();
+
+    private void OnRegionRecordingClick(object sender, RoutedEventArgs e)
+        => _ = _recording.StartRegionAsync();
+
     private void OnRecordingActionClick(object sender, RoutedEventArgs e)
     {
         _ = _recording.State == RecordingState.Idle
@@ -243,8 +249,10 @@ public partial class MainWindow : Window
         var idle = state == RecordingState.Idle;
         SelectWindowRecordingButton.Visibility = idle ? Visibility.Visible : Visibility.Collapsed;
         FullScreenRecordingButton.Visibility = idle ? Visibility.Visible : Visibility.Collapsed;
+        RegionRecordingButton.Visibility = idle ? Visibility.Visible : Visibility.Collapsed;
         SelectWindowRecordingButton.IsEnabled = idle && _recording.CanStartRecording;
         FullScreenRecordingButton.IsEnabled = idle && _recording.CanStartRecording;
+        RegionRecordingButton.IsEnabled = idle && _recording.CanStartRecording;
         RecordingActionButton.Visibility = idle ? Visibility.Collapsed : Visibility.Visible;
 
         RecordingActionButton.Content = state switch
@@ -305,9 +313,84 @@ public partial class MainWindow : Window
         HotkeyWarning.Visibility = failures.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
     }
 
+    private static readonly HashSet<string> SupportedDropExtensions = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ".png",
+        ".jpg",
+        ".jpeg",
+        ".bmp",
+        ".webp",
+        ".gif",
+    };
+
+    private void OnPreviewDragOver(object sender, DragEventArgs e)
+    {
+        if (TryGetDroppedImagePaths(e.Data, out _))
+        {
+            e.Effects = DragDropEffects.Copy;
+            e.Handled = true;
+            return;
+        }
+
+        e.Effects = DragDropEffects.None;
+    }
+
+    private async void OnFileDrop(object sender, DragEventArgs e)
+    {
+        if (!TryGetDroppedImagePaths(e.Data, out var paths))
+        {
+            return;
+        }
+
+        e.Handled = true;
+        NavigateTo(0);
+        if (_workspacePage is not null)
+        {
+            await _workspacePage.OpenImageFilesAsync(paths);
+        }
+    }
+
+    private static bool TryGetDroppedImagePaths(IDataObject data, out List<string> paths)
+    {
+        paths = [];
+        if (!data.GetDataPresent(DataFormats.FileDrop))
+        {
+            return false;
+        }
+
+        if (data.GetData(DataFormats.FileDrop) is not string[] dropped)
+        {
+            return false;
+        }
+
+        foreach (var path in dropped)
+        {
+            if (string.IsNullOrWhiteSpace(path) || !File.Exists(path))
+            {
+                continue;
+            }
+
+            var ext = Path.GetExtension(path);
+            if (SupportedDropExtensions.Contains(ext))
+            {
+                paths.Add(path);
+            }
+        }
+
+        return paths.Count > 0;
+    }
+
     private void OnPreviewKeyDown(object sender, KeyEventArgs e)
     {
         if (_currentPageIndex == 0 && _workspacePage?.HandleEditorKey(e) == true)
+        {
+            e.Handled = true;
+        }
+    }
+
+    private void OnPreviewKeyUp(object sender, KeyEventArgs e)
+    {
+        if (_currentPageIndex == 0 && _workspacePage?.HandleEditorKeyUp(e) == true)
         {
             e.Handled = true;
         }

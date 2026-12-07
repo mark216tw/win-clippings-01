@@ -13,6 +13,7 @@ using Clippings.Core.Helpers;
 using Clippings.Core.Models;
 using Clippings.Core.Services;
 using Clippings.Platform.Imaging;
+using Clippings.Platform.Ocr;
 using Microsoft.Extensions.Logging;
 using Microsoft.Win32;
 using SkiaSharp;
@@ -27,6 +28,8 @@ public partial class CaptureWorkspacePage : UserControl
     private readonly AppState _state;
     private readonly CaptureWorkspaceService _workspace;
     private readonly CaptureCoordinator _coordinator;
+    private readonly PinnedImageService _pinnedImages;
+    private readonly WindowsOcrService _ocrService;
     private readonly WorkspaceTabStrip _tabStrip;
     private readonly ILogger<CaptureWorkspacePage> _logger;
     private readonly ILoggerFactory _loggerFactory;
@@ -49,6 +52,8 @@ public partial class CaptureWorkspacePage : UserControl
         AppState state,
         CaptureWorkspaceService workspace,
         CaptureCoordinator coordinator,
+        PinnedImageService pinnedImages,
+        WindowsOcrService ocrService,
         ILoggerFactory loggerFactory)
     {
         InitializeComponent();
@@ -56,12 +61,16 @@ public partial class CaptureWorkspacePage : UserControl
         _state = state;
         _workspace = workspace;
         _coordinator = coordinator;
+        _pinnedImages = pinnedImages;
+        _ocrService = ocrService;
         _logger = loggerFactory.CreateLogger<CaptureWorkspacePage>();
         _loggerFactory = loggerFactory;
         _tabStrip = new WorkspaceTabStrip();
         _tabStrip.ItemsSource = _workspace.Tabs;
         _tabStrip.TabSelectionChanged += OnTabSelectionChanged;
         _tabStrip.TabCloseRequested += OnTabCloseRequested;
+        _tabStrip.OpenFileLocationRequested += OnTabOpenFileLocationRequested;
+        _tabStrip.SaveAllRequested += OnTabSaveAllRequested;
         _tabStrip.CloseAllRequested += OnTabStripCloseAllRequested;
 
         _workspace.Tabs.CollectionChanged += OnWorkspaceTabsChanged;
@@ -84,9 +93,12 @@ public partial class CaptureWorkspacePage : UserControl
         }
 
         var editor = new EditorView(_loggerFactory);
+        editor.ExportFormatProvider = () => (_state.Settings.DefaultFormat, _state.Settings.JpegQuality);
         editor.SetTabBar(_tabStrip);
         editor.DocumentChanged += OnEditorDocumentChanged;
         editor.SaveAsRequested += OnEditorSaveAsRequested;
+        editor.PinToScreenRequested += OnEditorPinToScreenRequested;
+        editor.OcrRequested += OnEditorOcrRequested;
         editor.OpenImageFromClipboardRequested += OnEditorOpenImageFromClipboardRequested;
         editor.OpenImageFileRequested += OnEditorOpenImageFileRequested;
         editor.ViewInfoChanged += OnEditorViewInfoChanged;
@@ -162,7 +174,46 @@ public partial class CaptureWorkspacePage : UserControl
         await CommitPendingCloseAsync();
     }
 
-    public bool HandleEditorKey(KeyEventArgs e) => _editor?.HandleEditorKey(e) == true;
+    public bool HandleEditorKey(KeyEventArgs e)
+    {
+        if (Keyboard.Modifiers == ModifierKeys.Control &&
+            e.Key == Key.V &&
+            e.OriginalSource is not TextBox)
+        {
+            _ = OpenImageFromClipboardAsync();
+            e.Handled = true;
+            return true;
+        }
+
+        return _editor?.HandleEditorKey(e) == true;
+    }
+
+    public bool HandleEditorKeyUp(KeyEventArgs e) => _editor?.HandleEditorKeyUp(e) == true;
+
+    public async Task OpenImageFilesAsync(IReadOnlyList<string> paths)
+    {
+        await _initialization;
+        foreach (var path in paths)
+        {
+            SKBitmap? bitmap = null;
+            try
+            {
+                var title = Path.GetFileNameWithoutExtension(path);
+                bitmap = await Task.Run(() => ImageCodec.Load(path));
+                await AddOpenedImageAsync(bitmap, title);
+                bitmap = null;
+            }
+            catch (Exception exception)
+            {
+                _logger.LogError(exception, "拖放開啟圖檔失敗：{Path}", path);
+                StatusText.Text = AppStrings.FormatOpenImageFailed(exception.Message);
+            }
+            finally
+            {
+                bitmap?.Dispose();
+            }
+        }
+    }
 
     private async Task InitializeAsync()
     {
@@ -192,6 +243,50 @@ public partial class CaptureWorkspacePage : UserControl
     }
 
     private void OnEditorSaveAsRequested(object? sender, EventArgs e) => _ = SaveAsAsync();
+
+    private void OnEditorPinToScreenRequested(object? sender, EventArgs e)
+    {
+        var editor = _editor;
+        if (editor is null || !editor.HasImage)
+        {
+            return;
+        }
+
+        editor.FlushPendingEdits();
+        var flattened = editor.CreateFlattenedSelectionOrFullBitmap(SKColors.White);
+        _pinnedImages.Pin(flattened);
+    }
+
+    private async void OnEditorOcrRequested(object? sender, EventArgs e)
+    {
+        var editor = _editor;
+        if (editor is null || !editor.HasImage)
+        {
+            return;
+        }
+
+        editor.FlushPendingEdits();
+        StatusText.Text = AppStrings.OcrRecognizing;
+        var bitmap = editor.CreateFlattenedSelectionOrFullBitmap(SKColors.White);
+        try
+        {
+            var result = await _ocrService.RecognizeAsync(bitmap);
+            var dialog = new OcrResultDialog(_ocrService, bitmap, result)
+            {
+                Owner = Window.GetWindow(this),
+            };
+            dialog.Show();
+            StatusText.Text = string.IsNullOrWhiteSpace(result.Text)
+                ? AppStrings.OcrNoTextFound
+                : AppStrings.OcrCopiedToClipboard;
+        }
+        catch (Exception exception)
+        {
+            bitmap.Dispose();
+            _logger.LogWarning(exception, "編輯器離線 OCR 失敗。");
+            StatusText.Text = AppStrings.OcrFailedPrefix + exception.Message;
+        }
+    }
 
     private async void OnSaveTimerTick(object? sender, EventArgs e)
     {
@@ -656,6 +751,7 @@ public partial class CaptureWorkspacePage : UserControl
                 tab.Title = savedFileName;
             }
 
+            tab.SavedFilePath = dialog.FileName;
             tab.IsSaved = version == editor.EditVersion;
             if (version == editor.EditVersion)
             {
@@ -674,6 +770,138 @@ public partial class CaptureWorkspacePage : UserControl
         {
             _logger.LogError(exception, "另存新檔失敗。");
             StatusText.Text = "儲存失敗：" + exception.Message;
+        }
+        finally
+        {
+            _saveGate.Release();
+        }
+    }
+
+    private void OnTabOpenFileLocationRequested(object? sender, WorkspaceTab tab)
+    {
+        if (string.IsNullOrWhiteSpace(tab.SavedFilePath) || !File.Exists(tab.SavedFilePath))
+        {
+            return;
+        }
+
+        try
+        {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+            {
+                FileName = "explorer.exe",
+                Arguments = $"/select,\"{tab.SavedFilePath}\"",
+                UseShellExecute = true,
+            });
+        }
+        catch (Exception exception)
+        {
+            _logger.LogWarning(exception, "開啟檔案位置失敗：{Path}", tab.SavedFilePath);
+        }
+    }
+
+    private async void OnTabSaveAllRequested(object? sender, EventArgs e)
+    {
+        await _initialization;
+        await SaveAllUnsavedTabsAsync();
+    }
+
+    private async Task SaveAllUnsavedTabsAsync()
+    {
+        var unsaved = _workspace.Tabs.Where(t => !t.IsSaved).ToList();
+        if (unsaved.Count == 0)
+        {
+            StatusText.Text = AppStrings.NoUnsavedTabs;
+            return;
+        }
+
+        _saveTimer.Stop();
+        await _saveGate.WaitAsync();
+        try
+        {
+            var settings = _state.Settings;
+            var saveDir = string.IsNullOrWhiteSpace(settings.SaveDirectory)
+                ? PathUtil.DefaultSaveRoot
+                : settings.SaveDirectory;
+            Directory.CreateDirectory(saveDir);
+
+            var format = settings.DefaultFormat;
+            var ext = format == ImageFormat.Jpeg ? ".jpg" : ".png";
+            var savedCount = 0;
+
+            foreach (var tab in unsaved)
+            {
+                try
+                {
+                    byte[]? pngBytes = null;
+                    if (ReferenceEquals(tab, _selectedTab) && _editor is { HasImage: true } editor)
+                    {
+                        editor.FlushPendingEdits();
+                        using var flattened = editor.CreateFlattenedBitmap(SKColors.White);
+                        pngBytes = await Task.Run(() => ImageCodec.Encode(flattened, ImageFormat.Png));
+                    }
+                    else if (tab.MemoryImage is { Length: > 0 } mem)
+                    {
+                        pngBytes = mem;
+                    }
+                    else if (!string.IsNullOrWhiteSpace(tab.TempPath) && File.Exists(tab.TempPath))
+                    {
+                        pngBytes = await File.ReadAllBytesAsync(tab.TempPath);
+                    }
+
+                    if (pngBytes is null)
+                    {
+                        continue;
+                    }
+
+                    byte[] outputBytes;
+                    if (format == ImageFormat.Png)
+                    {
+                        outputBytes = pngBytes;
+                    }
+                    else
+                    {
+                        using var decoded = await Task.Run(() => ImageCodec.Decode(pngBytes));
+                        outputBytes = await Task.Run(() => ImageCodec.Encode(decoded, format, settings.JpegQuality));
+                    }
+
+                    var baseName = PathUtil.SanitizeFileName(tab.Title);
+                    if (string.IsNullOrWhiteSpace(baseName))
+                    {
+                        baseName = $"Clippings_{DateTime.Now:yyyyMMdd_HHmmss}";
+                    }
+                    else
+                    {
+                        baseName = Path.GetFileNameWithoutExtension(baseName);
+                    }
+
+                    var targetPath = Path.Combine(saveDir, baseName + ext);
+                    var suffix = 1;
+                    while (File.Exists(targetPath))
+                    {
+                        targetPath = Path.Combine(saveDir, $"{baseName}_{suffix++}{ext}");
+                    }
+
+                    await File.WriteAllBytesAsync(targetPath, outputBytes);
+                    await _workspace.DeleteTempAfterSaveAsync(tab);
+                    tab.MemoryImage = pngBytes;
+                    tab.SavedFilePath = targetPath;
+                    tab.Title = Path.GetFileName(targetPath);
+                    tab.IsSaved = true;
+                    if (ReferenceEquals(tab, _selectedTab))
+                    {
+                        _editor?.MarkClean();
+                    }
+
+                    savedCount++;
+                }
+                catch (Exception exception)
+                {
+                    _logger.LogWarning(exception, "批次儲存頁籤失敗：{Title}", tab.Title);
+                }
+            }
+
+            UpdateTabCount();
+            StatusText.Text = string.Format(System.Globalization.CultureInfo.CurrentCulture, AppStrings.SavedAllTabsFormat, savedCount, saveDir);
         }
         finally
         {

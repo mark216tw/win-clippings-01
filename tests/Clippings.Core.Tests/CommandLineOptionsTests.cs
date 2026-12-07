@@ -97,4 +97,24 @@ public class CommandLineOptionsTests
         Assert.True(CommandLineOptions.TryParse([" --capture-full "], out var options, out _));
         Assert.Equal(StartupCommand.CaptureFullScreen, options.Command);
     }
+
+    [Fact]
+    public void TryParse_OutputAndWait_ParsesCorrectly()
+    {
+        Assert.True(CommandLineOptions.TryParse(
+            ["--capture-full", "--output", @"C:\temp\shot.png", "--wait"],
+            out var options,
+            out var invalidArgument));
+        Assert.Equal(StartupCommand.CaptureFullScreen, options.Command);
+        Assert.Equal(@"C:\temp\shot.png", options.OutputPath);
+        Assert.True(options.Wait);
+        Assert.Null(invalidArgument);
+    }
+
+    [Fact]
+    public void TryParse_OutputWithoutValue_Fails()
+    {
+        Assert.False(CommandLineOptions.TryParse(["--capture-full", "--output"], out _, out var invalidArgument));
+        Assert.Equal("--output", invalidArgument);
+    }
 }

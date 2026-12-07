@@ -1,0 +1,180 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="AppName" xml:space="preserve"><value>Clippings 剪貼簿</value></data>
+  <data name="WorkspaceTitle" xml:space="preserve"><value>擷圖</value></data>
+  <data name="WorkspaceEmpty" xml:space="preserve"><value>還沒有擷圖，按 Ctrl+Shift+X 或下方按鈕開始。</value></data>
+  <data name="WorkspaceCloseAll" xml:space="preserve"><value>全部關閉</value></data>
+  <data name="WorkspaceCloseTab" xml:space="preserve"><value>關閉頁籤</value></data>
+  <data name="WorkspaceRenameTab" xml:space="preserve"><value>重新命名</value></data>
+  <data name="WorkspaceOpenFileLocation" xml:space="preserve"><value>開啟檔案位置</value></data>
+  <data name="WorkspaceSaveAll" xml:space="preserve"><value>另存全部未儲存頁籤</value></data>
+  <data name="WorkspaceTabName" xml:space="preserve"><value>頁籤名稱</value></data>
+  <data name="ColorCopiedFormat" xml:space="preserve"><value>已複製色碼 {0}</value></data>
+  <data name="SavedAllTabsFormat" xml:space="preserve"><value>已儲存 {0} 個頁籤至 {1}</value></data>
+  <data name="NoUnsavedTabs" xml:space="preserve"><value>目前沒有未儲存的頁籤。</value></data>
+  <data name="WorkspaceRestoreTab" xml:space="preserve"><value>復原</value></data>
+  <data name="WorkspaceRestoreAll" xml:space="preserve"><value>復原全部</value></data>
+  <data name="WorkspaceRestoreLimitReached" xml:space="preserve"><value>頁籤已達上限，無法復原。</value></data>
+  <data name="WorkspaceToastDismiss" xml:space="preserve"><value>關閉通知</value></data>
+  <data name="WorkspaceImageMissing" xml:space="preserve"><value>找不到這張圖片的內容，頁籤已關閉。</value></data>
+  <data name="WorkspaceTabLimitReached" xml:space="preserve"><value>頁籤已達 20 個上限，請先關閉頁籤再新增。</value></data>
+  <data name="SettingsTitle" xml:space="preserve"><value>設定</value></data>
+  <data name="ThemeSystem" xml:space="preserve"><value>跟隨系統</value></data>
+  <data name="ThemeLight" xml:space="preserve"><value>淺色</value></data>
+  <data name="ThemeDark" xml:space="preserve"><value>深色</value></data>
+  <data name="ThemeWarmPaper" xml:space="preserve"><value>暖色紙張</value></data>
+  <data name="ThemeSoftSage" xml:space="preserve"><value>柔和鼠尾草</value></data>
+  <data name="ThemeDuskBlue" xml:space="preserve"><value>午夜藍</value></data>
+  <data name="ThemeDuskPurple" xml:space="preserve"><value>暮紫</value></data>
+  <data name="ThemeInkGreenNight" xml:space="preserve"><value>墨綠夜</value></data>
+  <data name="ThemeMistBlueMorning" xml:space="preserve"><value>霧藍晨光</value></data>
+  <data name="CaptureRegion" xml:space="preserve"><value>區域擷取</value></data>
+  <data name="CaptureFullScreen" xml:space="preserve"><value>全螢幕</value></data>
+  <data name="CaptureDelayed" xml:space="preserve"><value>延遲擷取</value></data>
+  <data name="CaptureWindow" xml:space="preserve"><value>視窗擷取</value></data>
+  <data name="CaptureScrolling" xml:space="preserve"><value>長截圖</value></data>
+  <data name="CaptureScrollingToolTip" xml:space="preserve"><value>框選捲動區域並自動向下捲動拼接長圖（按 Esc 提早結束）</value></data>
+  <data name="ScreenAnnotation" xml:space="preserve"><value>螢幕標註</value></data>
+  <data name="ScreenAnnotationToolTip" xml:space="preserve"><value>開始螢幕標註</value></data>
+  <data name="StopScreenAnnotation" xml:space="preserve"><value>結束標註</value></data>
+  <data name="StopScreenAnnotationToolTip" xml:space="preserve"><value>結束目前的螢幕標註</value></data>
+  <data name="ExitApp" xml:space="preserve"><value>結束</value></data>
+  <data name="ExitAppToolTip" xml:space="preserve"><value>完全結束 Clippings（含系統匣常駐）</value></data>
+  <data name="ExitAppDescription" xml:space="preserve"><value>關閉視窗只會縮到系統匣；結束會完全結束 Clippings。</value></data>
+  <data name="ExitBlockedByRecording" xml:space="preserve"><value>目前正在錄影，請先停止錄影，再結束 Clippings。</value></data>
+  <data name="StartWindowRecording" xml:space="preserve"><value>選擇視窗錄影</value></data>
+  <data name="StartRegionRecording" xml:space="preserve"><value>區域錄影</value></data>
+  <data name="StartFullScreenRecording" xml:space="preserve"><value>全螢幕錄影</value></data>
+  <data name="RecordingFullScreen" xml:space="preserve"><value>全螢幕</value></data>
+  <data name="StopRecording" xml:space="preserve"><value>停止錄影</value></data>
+  <data name="PauseRecording" xml:space="preserve"><value>暫停錄影</value></data>
+  <data name="ResumeRecording" xml:space="preserve"><value>繼續錄影</value></data>
+  <data name="RecordingPausedStatus" xml:space="preserve"><value>已暫停</value></data>
+  <data name="OpenLastRecording" xml:space="preserve"><value>開啟上次錄影</value></data>
+  <data name="OpenRecordingFolder" xml:space="preserve"><value>開啟錄影資料夾</value></data>
+  <data name="CaptureCursor" xml:space="preserve"><value>擷取滑鼠游標</value></data>
+  <data name="CaptureCursorToolTip" xml:space="preserve"><value>開啟後所有截圖模式都會包含滑鼠游標（預設關閉）</value></data>
+  <data name="RegionCopyToolTip" xml:space="preserve"><value>複製框選範圍到剪貼簿 (Ctrl+C)</value></data>
+  <data name="RegionPinToolTip" xml:space="preserve"><value>將框選範圍釘選到螢幕 (P)</value></data>
+  <data name="RegionOcrToolTip" xml:space="preserve"><value>離線辨識框選範圍中的文字 (O)</value></data>
+  <data name="RegionConfirmToolTip" xml:space="preserve"><value>確定並在 Clippings 編輯器中開啟 (Enter)</value></data>
+  <data name="RegionCancelToolTip" xml:space="preserve"><value>清除選取範圍，回到框選前狀態 (Esc)</value></data>
+  <data name="RegionCaptureHint" xml:space="preserve"><value>拖曳選擇範圍；按住 Shift 拖曳為正方形；按 C 複製色碼；選取後可用方向鍵微調　·　Ctrl+C 複製　·　P 釘選　·　O 辨識文字　·　Enter 確定　·　Esc 取消</value></data>
+  <data name="ActionPin" xml:space="preserve"><value>釘選</value></data>
+  <data name="PinToScreenToolTip" xml:space="preserve"><value>釘選到螢幕（浮動置頂顯示；裁切選取時僅釘選選取範圍）</value></data>
+  <data name="PinWindowTitle" xml:space="preserve"><value>釘選圖片</value></data>
+  <data name="PinResetSize" xml:space="preserve"><value>還原原始大小 (Ctrl+0)</value></data>
+  <data name="PinKeepOnTop" xml:space="preserve"><value>維持最上層顯示</value></data>
+  <data name="PinTopmostOn" xml:space="preserve"><value>已釘選最上層</value></data>
+  <data name="PinTopmostOff" xml:space="preserve"><value>已取消最上層</value></data>
+  <data name="PinClose" xml:space="preserve"><value>關閉釘選</value></data>
+  <data name="PinCloseAll" xml:space="preserve"><value>關閉全部釘選</value></data>
+  <data name="ActionOcr" xml:space="preserve"><value>辨識文字</value></data>
+  <data name="OcrToolTip" xml:space="preserve"><value>離線辨識圖片中的文字（裁切選取時僅辨識選取範圍）</value></data>
+  <data name="ToolBlur" xml:space="preserve"><value>高斯模糊</value></data>
+  <data name="ToolBlurToolTip" xml:space="preserve"><value>高斯模糊 (B)</value></data>
+  <data name="ToolSpotlight" xml:space="preserve"><value>聚光燈</value></data>
+  <data name="ToolSpotlightToolTip" xml:space="preserve"><value>聚光燈反暗 (S)</value></data>
+  <data name="ToolFillStyle" xml:space="preserve"><value>填色／文字底色</value></data>
+  <data name="ToolFillStyleToolTip" xml:space="preserve"><value>切換矩形／橢圓半透明填色與文字對比底色</value></data>
+  <data name="ToolFontFamily" xml:space="preserve"><value>文字字型</value></data>
+  <data name="ToolFontFamilyToolTip" xml:space="preserve"><value>選擇文字註解字型（繁體中文字型排在最上方）</value></data>
+  <data name="ToolFontBold" xml:space="preserve"><value>粗體</value></data>
+  <data name="ToolFontBoldToolTip" xml:space="preserve"><value>切換文字註解粗體</value></data>
+  <data name="ActionResize" xml:space="preserve"><value>調整大小</value></data>
+  <data name="ResizeToolTip" xml:space="preserve"><value>調整圖片像素尺寸</value></data>
+  <data name="ResizeDialogTitle" xml:space="preserve"><value>調整圖片大小</value></data>
+  <data name="ResizeWidthLabel" xml:space="preserve"><value>寬度 (px)</value></data>
+  <data name="ResizeHeightLabel" xml:space="preserve"><value>高度 (px)</value></data>
+  <data name="ResizeKeepAspect" xml:space="preserve"><value>保持長寬比</value></data>
+  <data name="ResizeOriginalFileSize" xml:space="preserve"><value>調整前檔案大小</value></data>
+  <data name="ResizeResizedFileSize" xml:space="preserve"><value>調整後檔案大小</value></data>
+  <data name="ResizeCalculating" xml:space="preserve"><value>計算中…</value></data>
+  <data name="OcrDialogTitle" xml:space="preserve"><value>文字辨識結果（離線 OCR）</value></data>
+  <data name="OcrLanguageLabel" xml:space="preserve"><value>辨識語言</value></data>
+  <data name="OcrCopyAll" xml:space="preserve"><value>複製全部</value></data>
+  <data name="ActionClose" xml:space="preserve"><value>關閉</value></data>
+  <data name="OcrRecognizing" xml:space="preserve"><value>正在辨識文字…</value></data>
+  <data name="OcrNoTextFound" xml:space="preserve"><value>未辨識到任何文字。</value></data>
+  <data name="OcrCopiedToClipboard" xml:space="preserve"><value>已完成辨識並複製到剪貼簿。</value></data>
+  <data name="OcrCompleted" xml:space="preserve"><value>辨識完成。</value></data>
+  <data name="OcrFailedPrefix" xml:space="preserve"><value>文字辨識失敗：</value></data>
+  <data name="ActionUndo" xml:space="preserve"><value>復原</value></data>
+  <data name="ActionRedo" xml:space="preserve"><value>重做</value></data>
+  <data name="ActionFitWindow" xml:space="preserve"><value>符合視窗</value></data>
+  <data name="ActionActualPixels" xml:space="preserve"><value>1:1</value></data>
+  <data name="ActualPixelsToolTip" xml:space="preserve"><value>原始像素 100%（圖片 1 像素對應螢幕 1 像素）</value></data>
+  <data name="PixelZoomToolTipFormat" xml:space="preserve"><value>邏輯縮放：{0:0}%｜實際像素縮放：{1:0}%</value></data>
+  <data name="UndoToolTip" xml:space="preserve"><value>復原 (Ctrl+Z)</value></data>
+  <data name="RedoToolTip" xml:space="preserve"><value>重做 (Ctrl+Y)</value></data>
+  <data name="FitWindowToolTip" xml:space="preserve"><value>縮放至符合視窗 (Ctrl+0)</value></data>
+  <data name="ActionCut" xml:space="preserve"><value>剪下</value></data>
+  <data name="ActionCopy" xml:space="preserve"><value>複製</value></data>
+  <data name="CopyToolTip" xml:space="preserve"><value>複製到剪貼簿 (Ctrl+C)；裁切選取時僅複製選取範圍</value></data>
+  <data name="ActionPaste" xml:space="preserve"><value>貼上</value></data>
+  <data name="ActionSelectAll" xml:space="preserve"><value>全選</value></data>
+  <data name="ActionEdit" xml:space="preserve"><value>編輯</value></data>
+  <data name="ActionSave" xml:space="preserve"><value>儲存</value></data>
+  <data name="ActionSaveAs" xml:space="preserve"><value>另存新檔</value></data>
+  <data name="SaveAsToolTip" xml:space="preserve"><value>另存圖檔 (Ctrl+Shift+S)</value></data>
+  <data name="ActionOpenImage" xml:space="preserve"><value>開啟圖檔</value></data>
+  <data name="OpenImageToolTip" xml:space="preserve"><value>開啟圖檔：從剪貼簿或檔案加入新頁籤</value></data>
+  <data name="OpenFromClipboard" xml:space="preserve"><value>從剪貼簿開啟</value></data>
+  <data name="OpenFromFile" xml:space="preserve"><value>開啟檔案…</value></data>
+  <data name="OpenImageClipboardEmpty" xml:space="preserve"><value>剪貼簿中沒有可開啟的圖片。</value></data>
+  <data name="OpenImageFileFilter" xml:space="preserve"><value>影像檔 (*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.webp)|*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.webp|所有檔案 (*.*)|*.*</value></data>
+  <data name="ActionConfirm" xml:space="preserve"><value>確定</value></data>
+  <data name="ActionCancel" xml:space="preserve"><value>取消</value></data>
+  <data name="ActionDelete" xml:space="preserve"><value>刪除</value></data>
+  <data name="ActionDeleteAll" xml:space="preserve"><value>刪除全部</value></data>
+  <data name="ToolPan" xml:space="preserve"><value>平移</value></data>
+  <data name="ToolPanToolTip" xml:space="preserve"><value>平移（或按滑鼠右鍵）</value></data>
+  <data name="ToolPen" xml:space="preserve"><value>畫筆</value></data>
+  <data name="ToolHighlighter" xml:space="preserve"><value>螢光筆</value></data>
+  <data name="ToolText" xml:space="preserve"><value>文字</value></data>
+  <data name="ToolNumber" xml:space="preserve"><value>編號</value></data>
+  <data name="ToolLine" xml:space="preserve"><value>直線</value></data>
+  <data name="ToolArrow" xml:space="preserve"><value>箭頭</value></data>
+  <data name="ToolRectangle" xml:space="preserve"><value>矩形</value></data>
+  <data name="ToolEllipse" xml:space="preserve"><value>橢圓</value></data>
+  <data name="ToolEraser" xml:space="preserve"><value>橡皮擦</value></data>
+  <data name="ToolEraserToolTip" xml:space="preserve"><value>橡皮擦：拖曳擦除碰到的註解</value></data>
+  <data name="ToolCrop" xml:space="preserve"><value>裁切</value></data>
+  <data name="ToolCropToolTip" xml:space="preserve"><value>裁切圖片，確認後才套用</value></data>
+  <data name="RotateRight" xml:space="preserve"><value>右轉</value></data>
+  <data name="RotateRightToolTip" xml:space="preserve"><value>右轉 90 度（註解將合併）</value></data>
+  <data name="RotateLeft" xml:space="preserve"><value>左轉</value></data>
+  <data name="RotateLeftToolTip" xml:space="preserve"><value>左轉 90 度（註解將合併）</value></data>
+  <data name="FlipVertical" xml:space="preserve"><value>垂直翻轉</value></data>
+  <data name="FlipVerticalToolTip" xml:space="preserve"><value>垂直翻轉（上下鏡像，註解將合併）</value></data>
+  <data name="FlipHorizontal" xml:space="preserve"><value>水平翻轉</value></data>
+  <data name="FlipHorizontalToolTip" xml:space="preserve"><value>水平翻轉（左右鏡像，註解將合併）</value></data>
+  <data name="ActionTransform" xml:space="preserve"><value>影像變換</value></data>
+  <data name="TransformToolTip" xml:space="preserve"><value>影像變換：旋轉、翻轉與調整大小</value></data>
+  <data name="ActionMoreTools" xml:space="preserve"><value>更多操作</value></data>
+  <data name="MoreToolsToolTip" xml:space="preserve"><value>更多操作：辨識文字、釘選到螢幕與符合視窗</value></data>
+  <data name="SettingsSaved" xml:space="preserve"><value>設定已儲存。</value></data>
+  <data name="InvalidHotkey" xml:space="preserve"><value>快捷鍵格式不正確，請使用例如 Ctrl+Shift+X。</value></data>
+  <data name="HotkeyInUse" xml:space="preserve"><value>快捷鍵已被其他程式佔用，請改用其他組合。</value></data>
+  <data name="CaptureFailed" xml:space="preserve"><value>擷取失敗，請稍後再試。</value></data>
+  <data name="ClipboardCopied" xml:space="preserve"><value>已複製到剪貼簿。</value></data>
+  <data name="ClipboardCopiedSelection" xml:space="preserve"><value>已複製選取範圍到剪貼簿。</value></data>
+  <data name="ClipboardCopyFailed" xml:space="preserve"><value>複製失敗，剪貼簿可能被其他程式佔用。</value></data>
+  <data name="Saved" xml:space="preserve"><value>已儲存。</value></data>
+  <data name="AutoSaveFailed" xml:space="preserve"><value>擷取已完成，但自動存檔失敗。</value></data>
+  <data name="CommandLineForwardFailed" xml:space="preserve"><value>無法連線到執行中的 Clippings 剪貼簿，指令未送出。</value></data>
+  <data name="RecordingStarted" xml:space="preserve"><value>已開始錄影。</value></data>
+  <data name="RecordingUnsupported" xml:space="preserve"><value>此 Windows 版本或顯示環境不支援螢幕錄影。</value></data>
+  <data name="RecordingTargetUnavailable" xml:space="preserve"><value>所選視窗已無法錄製，請重新選擇。</value></data>
+  <data name="RecordingMonitorUnavailable" xml:space="preserve"><value>找不到可錄製的螢幕。</value></data>
+  <data name="RecordingResizeWarning" xml:space="preserve"><value>錄影開始後若調整所選視窗大小或將視窗最小化，錄影會自動停止。</value></data>
+  <data name="RecordingTrayToolTip" xml:space="preserve"><value>Clippings 剪貼簿（正在錄影）</value></data>
+  <data name="RecordingTrayToolTipPaused" xml:space="preserve"><value>Clippings 剪貼簿（錄影已暫停）</value></data>
+  <data name="UiLanguageLabel" xml:space="preserve"><value>介面語言（重啟後完整套用）</value></data>
+  <data name="UiLanguageSystem" xml:space="preserve"><value>跟隨系統</value></data>
+</root>
+

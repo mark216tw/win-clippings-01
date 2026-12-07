@@ -18,6 +18,10 @@ public partial class WorkspaceTabStrip : UserControl
 
     public event EventHandler<WorkspaceTab>? TabCloseRequested;
 
+    public event EventHandler<WorkspaceTab>? OpenFileLocationRequested;
+
+    public event EventHandler? SaveAllRequested;
+
     public event EventHandler? CloseAllRequested;
 
     public IEnumerable? ItemsSource
@@ -54,9 +58,42 @@ public partial class WorkspaceTabStrip : UserControl
         };
         System.Windows.Automation.AutomationProperties.SetName(renameItem, AppStrings.WorkspaceRenameTab);
         renameItem.Click += OnRenameTabClick;
+
         menu.Items.Clear();
         menu.Items.Add(renameItem);
+
+        if (!string.IsNullOrWhiteSpace(tab.SavedFilePath) && File.Exists(tab.SavedFilePath))
+        {
+            var openLocationItem = new MenuItem
+            {
+                Header = AppStrings.WorkspaceOpenFileLocation,
+                DataContext = tab,
+            };
+            System.Windows.Automation.AutomationProperties.SetName(openLocationItem, AppStrings.WorkspaceOpenFileLocation);
+            openLocationItem.Click += OnOpenFileLocationClick;
+            menu.Items.Add(openLocationItem);
+        }
+
+        menu.Items.Add(new Separator());
+        var saveAllItem = new MenuItem
+        {
+            Header = AppStrings.WorkspaceSaveAll,
+        };
+        System.Windows.Automation.AutomationProperties.SetName(saveAllItem, AppStrings.WorkspaceSaveAll);
+        saveAllItem.Click += OnSaveAllClick;
+        menu.Items.Add(saveAllItem);
     }
+
+    private void OnOpenFileLocationClick(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.DataContext is WorkspaceTab tab)
+        {
+            OpenFileLocationRequested?.Invoke(this, tab);
+        }
+    }
+
+    private void OnSaveAllClick(object sender, RoutedEventArgs e)
+        => SaveAllRequested?.Invoke(this, EventArgs.Empty);
 
     private void OnRenameTabClick(object sender, RoutedEventArgs e)
     {

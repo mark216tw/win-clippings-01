@@ -4,6 +4,160 @@
 
 ---
 
+## 2026-12-07 - 版本升級為 2.0.0 並發佈（v2.0.0）
+
+### 目標
+
+將版本由 `1.37.2` 升級為 `2.0.0`，彙整自 1.35.2 以來的大型功能（釘選到螢幕、離線 OCR、區域錄影與麥克風、跨螢幕框選、滾動長截圖、多語系、編輯器重構等），並更新文件後建立 GitHub Release。
+
+### 變更
+
+- `Directory.Build.props`：`Version`／`FileVersion` 更新為 `2.0.0`，`AssemblyVersion` 因主次版變更調整為 `2.0.0.0`。
+- `CHANGELOG.md`：新增 `2.0.0` 區段，彙整 1.36.0～1.37.2 的功能與變更。
+- `RELEASE_NOTES.md`：新增 `2.0.0` 使用者摘要與下載說明。
+- 建立 `v2.0.0` 標籤與 GitHub Release，上傳 x64／ARM64 framework-dependent ZIP。
+
+### 問題與解法
+
+- 無。
+
+### 待辦
+
+- 實機驗證混合 DPI 跨螢幕框選、滾動長截圖、區域錄影＋麥克風混音與英文介面排版。
+
+---
+
+## 2026-12-07 - 編輯器工具列常用度整理與選單合併（v1.37.2）
+
+### 目標
+
+主視窗編輯器工具列按鈕數量較多，將較不常用的影像變換與進階操作按鈕合併為點擊展開選單，減少工具列擁擠與換行，同時維持所有繪圖與標註工具一鍵可達。
+
+### 變更
+
+- `App/Styles/Controls.xaml`：
+  - 新增 `EditorDropdownButtonStyle`（繼承自 `EditorActionButtonStyle`，右側附精簡向下箭頭提示下拉選單）。
+  - 擴充 `AppMenuItemStyle` 支援左側 16×16 向量圖示（`Icon` 為空時自動折疊，不影響既有純文字選單）。
+- `App/Views/EditorView.xaml(.cs)`：
+  - 將「右轉、左轉、垂直翻轉、水平翻轉、調整大小」5 顆按鈕合併為單一 `TransformMenuButton` 影像變換下拉選單。
+  - 將「辨識文字 (OCR)、釘選到螢幕、符合視窗」合併為 `MoreActionsMenuButton`（`⋯`）更多操作選單，並於符合視窗項目顯示 `Ctrl+0` 快捷鍵提示。
+  - 統一 `OpenImageButton`、`TransformMenuButton` 與 `MoreActionsMenuButton` 使用共用 `OnDropdownMenuButtonClick`，並於 `UpdateActionButtons` 與 `ApplyRotateFlip` 補齊無圖檔／忙碌狀態的停用防護。
+- `App/Strings/AppStrings.cs`、`Resources.resx`、`Resources.en.resx`：新增 `ActionTransform`、`TransformToolTip`、`ActionMoreTools`、`MoreToolsToolTip` 多語系文案。
+- `Directory.Build.props`：版本更新為 `1.37.2`。
+
+### 問題與解法
+
+- 無。
+
+### 待辦
+
+- 無。
+
+---
+
+## 2026-12-07 - 編輯器字型選單精簡與粗體選項（v1.37.1）
+
+### 目標
+
+1. 字型選單移除「微軟正黑體 UI」（預設字型改為「微軟正黑體」）。
+2. 細明體只保留「新細明體」與「細明體」，移除其餘細明體變體（如 `-ExtB`、`_HKSCS`、`_MSCS`）。
+3. 英文字型僅保留常用字型清單。
+4. 將字型選單獨立為單獨區塊置於編輯器工具列最後方，並新增文字粗體切換按鈕。
+
+### 變更
+
+- `App/Helpers/EditorFontCatalog.cs`：
+  - 預設字型改為 `Microsoft JhengHei`（微軟正黑體），移除並排除 `Microsoft JhengHei UI` 與其餘 `MingLiU`／細明體變體。
+  - 保留繁體中文字型（含 `TC`/`HK` 命名之中文字型）與常用英文字型白名單（Arial、Calibri、Consolas、Segoe UI、Times New Roman 等）。
+  - `ResolveTypeface` 新增 `isBold` 參數並快取粗體 `SKTypeface`。
+- `Core/Models/Annotation.cs`、`App/Helpers/AnnotationRenderer.cs`：
+  - `Annotation` 新增 `IsBold` 屬性；繪製與量測文字時套用粗體字型，若字型本身無粗體字重（如標楷體、新細明體、細明體）則啟用 `SKFont.Embolden` 確保粗體效果一致。
+- `App/Views/EditorView.xaml(.cs)`、`EditorView.Text.cs`、`EditorView.Selection.cs`：
+  - 將 `FontCombo` 移至工具列最後方的獨立 `EditorToolGroupStyle` 區塊，並在右側新增 `BoldToggle`（粗體 `B`）切換按鈕，支援新建、即時編輯與選取中文字註解切換。
+- `App/Strings/AppStrings.cs`、`Resources.resx`、`Resources.en.resx`：新增 `ToolFontBold` 與 `ToolFontBoldToolTip` 文案。
+- `Directory.Build.props`：版本更新為 `1.37.1`。
+
+### 問題與解法
+
+- 標楷體與細明體在 Windows 未內建獨立粗體字重 → 於 `AnnotationRenderer` 偵測 `annotation.IsBold && !resolvedTypeface.IsBold` 時啟用 `SKFont.Embolden`，使 Skia 輸出與 WPF 文字輸入框一致。
+
+### 待辦
+
+- 無。
+
+---
+
+## 2026-12-07 - 編輯器功能精簡與增強（v1.37.0）
+
+### 目標
+
+1. 取消「美化邊框（加上圓角、陰影與漸層背景）」功能。
+2. 移除馬賽克工具（保留高斯模糊）。
+3. 有裁切選取時，釘選到螢幕只釘選裁切範圍。
+4. 調整圖片大小對話框即時顯示調整前與調整後的圖片檔案大小。
+5. 新增文字註解字型選擇器，將 Windows 內建與系統繁體中文字型排在選單最上方。
+
+### 變更
+
+- **移除美化邊框與馬賽克**：
+  - `Core/Models/AnnotationTool.cs`：移除 `Mosaic`（保留其餘列舉數值不變以維持設定檔相容）。
+  - `Core/Editing/AnnotationManipulator.cs`、`Platform/Imaging/ImageCodec.cs`：移除 `Mosaic` 判斷與 `ImageCodec.Beautify`。
+  - `App/Helpers/AnnotationRenderer.cs`、`App/Views/EditorView.xaml(.cs)`、`EditorView.Rendering.cs`、`EditorView.Input.cs`、`EditorView.Selection.cs`：移除美化邊框按鈕與馬賽克工具，並將原共用快取整理為高斯模糊專用快取（同步修復模糊區域拖曳與點擊選取）。
+- **釘選裁切範圍**：
+  - `App/Views/CaptureWorkspacePage.xaml.cs`：`OnEditorPinToScreenRequested` 改呼叫 `CreateFlattenedSelectionOrFullBitmap`。
+  - `App/Views/EditorView.xaml.cs`：`CreateFlattenedSelectionOrFullBitmap` 補充 `_hasImage` 與裁切模式檢查。
+- **調整圖片大小顯示檔案大小**：
+  - `Platform/Imaging/ImageCodec.cs`：新增 `MeasureEncodedSize` 計算編碼後位元組大小。
+  - `App/Views/ResizeImageDialog.xaml(.cs)`：新增調整前／調整後檔案大小區塊，採非同步防抖估算並依使用者預設格式顯示 PNG／JPEG 大小。
+- **字型選擇**：
+  - `Core/Models/Annotation.cs`：新增 `FontFamily` 屬性。
+  - `App/Helpers/EditorFontOption.cs`、`App/Helpers/EditorFontCatalog.cs`：列舉系統字型並將 Windows 內建繁中字型（微軟正黑體 UI、微軟正黑體、標楷體、新細明體、細明體）與其他繁中字型置頂，並快取 SkiaSharp `SKTypeface`。
+  - `App/Views/EditorView.xaml(.cs)`、`EditorView.Text.cs`、`EditorView.Selection.cs`、`App/Helpers/AnnotationRenderer.cs`：新增字型下拉選單，支援即時套用至新輸入與選取中的文字註解。
+- **資源、測試與版本**：
+  - `App/Strings/AppStrings.cs`、`Resources.resx`、`Resources.en.resx`：同步新增與移除對應文案。
+  - `tests/Clippings.Core.Tests/`：移除馬賽克測試案例。
+  - `Directory.Build.props`：版本更新為 `1.37.0`。
+
+### 問題與解法
+
+- 高斯模糊原本共用 `_mosaicCache` 與 `ResolveMosaic` → 移除馬賽克時一併重命名為 `_blurCache`／`ResolveBlur`，並在拖曳／微調／點擊選取補齊 `AnnotationTool.Blur` 處理。
+
+### 待辦
+
+- 無。
+
+---
+
+## 2026-12-07 - 全功能擴充與架構優化（v1.36.0）
+
+### 目標
+
+依 9 階段計畫完成編輯器重構、工作區與編輯器順手度優化、釘選到螢幕、Windows 離線 OCR、進階標註工具、框選視窗邊界偵測、區域錄影與麥克風混音、跨螢幕框選／滾動長截圖／CLI 增強，以及多語系 `.resx` 遷移。
+
+### 變更
+
+- **Phase 1（重構）**：將 `App/Views/EditorView.xaml.cs`（原 2,667 行）拆分為 `EditorView.xaml.cs`、`EditorView.Rendering.cs`、`EditorView.Crop.cs`、`EditorView.Input.cs`、`EditorView.Text.cs`、`EditorView.Selection.cs`。
+- **Phase 2（順手度）**：主視窗支援拖放圖片開檔、`Ctrl+V` 直接貼上剪貼簿圖片；框選無選取時按 `C`／`Shift+C` 複製游標處 HEX／RGB 色碼；編輯器支援單鍵工具切換與按住 `Space` 暫時平移；頁籤右鍵新增「開啟檔案位置」與「另存全部未儲存頁籤」。
+- **Phase 3（釘選到螢幕）**：新增 `PinnedImageWindow` 與 `PinnedImageService`，支援框選列（`P`）與編輯器一鍵釘選，提供拖曳、滾輪縮放、`Ctrl+滾輪` 調透明度、置頂切換與右鍵選單。
+- **Phase 4（離線 OCR）**：新增 `Core/Helpers/OcrTextFormatter.cs`、`Platform/Ocr/WindowsOcrService.cs` 與 `App/Views/OcrResultDialog.xaml(.cs)`，透過 Windows 內建 `OcrEngine` 離線辨識文字，自動合併 CJK 多餘空白並接入框選列（`O`）與編輯器。
+- **Phase 5（進階標註）**：新增高斯模糊（`Blur`，`B`）、聚光燈反暗（`Spotlight`，`S`）、矩形／橢圓填色與文字對比底色切換、`ResizeImageDialog` 調整像素尺寸與 `ImageCodec.Beautify` 美化邊框（圓角＋陰影＋漸層背景，皆可復原）。
+- **Phase 6（視窗自動偵測）**：`WindowEnumerationService.GetVisibleWindowBounds()` 依 Z-order 回傳可見視窗邊界，`CaptureOverlayWindow` 懸停即時高亮、單擊選取、拖曳自由框選、`Alt` 暫時忽略。
+- **Phase 7（區域錄影與麥克風）**：新增 `Core/Helpers/AudioMixer.cs`、`Platform/Capture/MicrophoneAudioCapture.cs`（`MixedRecordingAudioCapture`）；`WindowsGraphicsRecordingService` 支援系統音訊＋麥克風混音與 `VideoTransformEffectDefinition` GPU 區域裁切；主視窗與設定頁新增「區域錄影」與「錄製麥克風聲音」。
+- **Phase 8（跨螢幕／長截圖／CLI）**：多螢幕改以統一虛擬桌面覆蓋層支援跨螢幕框選；新增 `Core/Editing/VerticalStitcher.cs` 與 `App/Services/ScrollingCaptureService.cs` 滾動長截圖；`CommandLineOptions` 與 `CaptureCoordinator` 支援 `--output`（`-o`）與 `--wait`。
+- **Phase 9（多語系 `.resx`）**：新增 `Strings/Resources.resx`（`zh-Hant`）與 `Strings/Resources.en.resx`（`en`），`AppStrings` 全面改由 `ResourceManager` 讀取，設定頁新增介面語言選項。
+- **單元測試**：新增 `OcrTextFormatterTests`、`AudioMixerTests`、`VerticalStitcherTests`，並擴充 `AnnotationManipulatorTests` 與 `CommandLineOptionsTests`（總計 161 項測試全數通過）。
+- `Directory.Build.props`：版本更新為 `1.36.0`。
+
+### 問題與解法
+
+- SkiaSharp 4.x 標記 `SKCanvas.DrawBitmap`、`SKCanvas.DrawImage` 無 `SKSamplingOptions` 多載及 `SKPath.AddRoundRect` 為過時 → 改用 `SKSamplingOptions` 多載與 `SKCanvas.ClipRoundRect(SKRoundRect)` 保持 0 警告編譯。
+
+### 待辦
+
+- 實機驗證混合 DPI 跨螢幕框選、滾動長截圖、區域錄影＋麥克風混音與英文介面排版。
+
+---
+
 ## 2026-12-07 - 線寬選項新增 3／5／7 px 並移除「線寬」標題（v1.35.2）
 
 ### 目標

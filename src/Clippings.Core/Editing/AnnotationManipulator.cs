@@ -15,7 +15,8 @@ public static class AnnotationManipulator
         AnnotationTool.Arrow or
         AnnotationTool.Rectangle or
         AnnotationTool.Ellipse or
-        AnnotationTool.Mosaic or
+        AnnotationTool.Blur or
+        AnnotationTool.Spotlight or
         AnnotationTool.Text or
         AnnotationTool.Number;
 
@@ -23,7 +24,7 @@ public static class AnnotationManipulator
         => tool is AnnotationTool.Line or AnnotationTool.Arrow;
 
     public static bool IsBoxTool(AnnotationTool tool)
-        => tool is AnnotationTool.Rectangle or AnnotationTool.Ellipse or AnnotationTool.Mosaic;
+        => tool is AnnotationTool.Rectangle or AnnotationTool.Ellipse or AnnotationTool.Blur or AnnotationTool.Spotlight;
 
     public static bool IsScaledTool(AnnotationTool tool)
         => tool is AnnotationTool.Text or AnnotationTool.Number;

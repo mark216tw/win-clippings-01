@@ -13,6 +13,7 @@ using Clippings.Platform.Capture;
 using Clippings.Platform.Display;
 using Clippings.Platform.Imaging;
 using Clippings.Platform.Interop;
+using Clippings.Platform.Ocr;
 using Microsoft.Extensions.Logging;
 using Microsoft.Win32;
 using SkiaSharp;
@@ -37,7 +38,10 @@ public sealed class CaptureCoordinator
     private readonly WindowsGraphicsCaptureService _windowsGraphicsCapture;
     private readonly MonitorService _monitors;
     private readonly ForegroundWindowTracker _foregroundWindows;
+    private readonly WindowEnumerationService _windowEnumeration;
     private readonly CaptureWorkspaceService _workspace;
+    private readonly PinnedImageService _pinnedImages;
+    private readonly WindowsOcrService _ocrService;
     private readonly AppState _state;
     private readonly INotificationService _notifications;
     private readonly ILogger<CaptureCoordinator> _logger;
@@ -48,7 +52,10 @@ public sealed class CaptureCoordinator
         WindowsGraphicsCaptureService windowsGraphicsCapture,
         MonitorService monitors,
         ForegroundWindowTracker foregroundWindows,
+        WindowEnumerationService windowEnumeration,
         CaptureWorkspaceService workspace,
+        PinnedImageService pinnedImages,
+        WindowsOcrService ocrService,
         AppState state,
         INotificationService notifications,
         ILogger<CaptureCoordinator> logger)
@@ -57,7 +64,10 @@ public sealed class CaptureCoordinator
         _windowsGraphicsCapture = windowsGraphicsCapture;
         _monitors = monitors;
         _foregroundWindows = foregroundWindows;
+        _windowEnumeration = windowEnumeration;
         _workspace = workspace;
+        _pinnedImages = pinnedImages;
+        _ocrService = ocrService;
         _state = state;
         _notifications = notifications;
         _logger = logger;
@@ -71,7 +81,8 @@ public sealed class CaptureCoordinator
 
     public async Task CaptureAsync(
         CaptureMode mode,
-        CaptureInvocationSource source = CaptureInvocationSource.UserInterface)
+        CaptureInvocationSource source = CaptureInvocationSource.UserInterface,
+        string? explicitOutputPath = null)
     {
         if (_busy)
         {
@@ -129,11 +140,12 @@ public sealed class CaptureCoordinator
                 }
 
                 var image = await CaptureWindowAsync(target, monitors, includeCursor);
-                await HandleCaptureAsync(image, OverlayAction.Copy, CaptureMode.Window, source);
+                await HandleCaptureAsync(image, OverlayAction.Copy, CaptureMode.Window, source, explicitOutputPath);
                 restoreMainWindow = false;
                 return;
             }
 
+            var visibleWindowBounds = _windowEnumeration.GetVisibleWindowBounds();
             var captured = await Task.Run(() => _capture.CaptureVirtualScreen(monitors, includeCursor));
             screen = captured.Bitmap;
             var virtualBounds = captured.Bounds;
@@ -146,7 +158,7 @@ public sealed class CaptureCoordinator
                 OverlayResult? result;
                 try
                 {
-                    result = await RunOverlayAsync(overlayScreen, virtualBounds, monitors);
+                    result = await RunOverlayAsync(overlayScreen, virtualBounds, monitors, visibleWindowBounds);
                 }
                 finally
                 {
@@ -163,8 +175,21 @@ public sealed class CaptureCoordinator
                     return;
                 }
 
-                await HandleCaptureAsync(result.Image, result.Action, CaptureMode.Region, source);
-                restoreMainWindow = false;
+                if (result.Action == OverlayAction.Pin)
+                {
+                    _pinnedImages.Pin(result.Image, result.Bounds);
+                    restoreMainWindow = false;
+                }
+                else if (result.Action == OverlayAction.Ocr)
+                {
+                    await RunOcrDialogAsync(result.Image);
+                    restoreMainWindow = false;
+                }
+                else
+                {
+                    await HandleCaptureAsync(result.Image, result.Action, CaptureMode.Region, source, explicitOutputPath);
+                    restoreMainWindow = false;
+                }
             }
             else
             {
@@ -182,7 +207,7 @@ public sealed class CaptureCoordinator
                     screen = null;
                 }
 
-                await HandleCaptureAsync(image, OverlayAction.Copy, mode, source);
+                await HandleCaptureAsync(image, OverlayAction.Copy, mode, source, explicitOutputPath);
                 restoreMainWindow = false;
             }
         }
@@ -210,25 +235,133 @@ public sealed class CaptureCoordinator
         }
     }
 
+    private async Task RunOcrDialogAsync(SKBitmap image)
+    {
+        try
+        {
+            var result = await _ocrService.RecognizeAsync(image);
+            var dialog = new OcrResultDialog(_ocrService, image, result);
+            dialog.Show();
+        }
+        catch (Exception exception)
+        {
+            image.Dispose();
+            _logger.LogWarning(exception, "離線 OCR 辨識失敗。");
+            _notifications.Show(AppStrings.OcrFailedPrefix + exception.Message, isError: true);
+        }
+    }
+
+    public async Task<(MonitorInfo Monitor, PixelRect LocalRegion, PixelRect PhysicalBounds)?> SelectRegionAsync()
+    {
+        if (_busy)
+        {
+            return null;
+        }
+
+        _busy = true;
+        var mainWindow = MainWindow;
+        var restoreMainWindow = mainWindow?.IsVisible == true;
+        SKBitmap? screen = null;
+        try
+        {
+            if (restoreMainWindow)
+            {
+                mainWindow!.Hide();
+                await Task.Delay(180);
+            }
+
+            var monitors = _monitors.GetMonitors();
+            if (monitors.Count == 0)
+            {
+                return null;
+            }
+
+            var visibleWindowBounds = _windowEnumeration.GetVisibleWindowBounds();
+            var captured = await Task.Run(() => _capture.CaptureVirtualScreen(monitors, includeCursor: false));
+            screen = captured.Bitmap;
+            var overlayScreen = screen;
+            screen = null;
+
+            var result = await RunOverlayAsync(overlayScreen, captured.Bounds, monitors, visibleWindowBounds);
+            if (result is null)
+            {
+                return null;
+            }
+
+            using (result.Image)
+            {
+                var monitor = _monitors.GetMonitorForRect(result.Bounds) ?? monitors[0];
+                var local = result.Bounds
+                    .Offset(-monitor.Bounds.X, -monitor.Bounds.Y)
+                    .ClampTo(monitor.Bounds.Width, monitor.Bounds.Height);
+                if (local.IsEmpty || local.Width < 16 || local.Height < 16)
+                {
+                    return null;
+                }
+
+                restoreMainWindow = false;
+                return (monitor, local, result.Bounds);
+            }
+        }
+        finally
+        {
+            screen?.Dispose();
+            _busy = false;
+            if (restoreMainWindow && mainWindow is not null)
+            {
+                mainWindow.Show();
+                mainWindow.Activate();
+            }
+        }
+    }
+
+    public async Task AddCapturedBitmapAsync(SKBitmap image, string? title = null)
+    {
+        try
+        {
+            var settings = _state.Settings;
+            if (settings.AutoCopy)
+            {
+                await CopyToClipboardAsync(image);
+            }
+
+            var png = await Task.Run(() => ImageCodec.Encode(image, ImageFormat.Png));
+            var result = await _workspace.AddTabAsync(png, image.Width, image.Height, title);
+            if (result.Tab is { } tab)
+            {
+                AnnotationService?.Stop();
+                CaptureAdded?.Invoke(this, new CaptureAddedEventArgs(tab, ShowWindow: true));
+            }
+        }
+        finally
+        {
+            image.Dispose();
+        }
+    }
+
     public Task CaptureRegionAsync(
-        CaptureInvocationSource source = CaptureInvocationSource.UserInterface)
-        => CaptureAsync(CaptureMode.Region, source);
+        CaptureInvocationSource source = CaptureInvocationSource.UserInterface,
+        string? explicitOutputPath = null)
+        => CaptureAsync(CaptureMode.Region, source, explicitOutputPath);
 
     public Task CaptureFullScreenAsync(
-        CaptureInvocationSource source = CaptureInvocationSource.UserInterface)
-        => CaptureAsync(CaptureMode.FullScreen, source);
+        CaptureInvocationSource source = CaptureInvocationSource.UserInterface,
+        string? explicitOutputPath = null)
+        => CaptureAsync(CaptureMode.FullScreen, source, explicitOutputPath);
 
     public Task CaptureMonitorAsync(
-        CaptureInvocationSource source = CaptureInvocationSource.UserInterface)
-        => CaptureAsync(CaptureMode.Monitor, source);
+        CaptureInvocationSource source = CaptureInvocationSource.UserInterface,
+        string? explicitOutputPath = null)
+        => CaptureAsync(CaptureMode.Monitor, source, explicitOutputPath);
 
     public Task CaptureDelayedAsync(
         CaptureInvocationSource source = CaptureInvocationSource.UserInterface)
         => CaptureAsync(CaptureMode.Delayed, source);
 
     public Task CaptureWindowAsync(
-        CaptureInvocationSource source = CaptureInvocationSource.UserInterface)
-        => CaptureAsync(CaptureMode.Window, source);
+        CaptureInvocationSource source = CaptureInvocationSource.UserInterface,
+        string? explicitOutputPath = null)
+        => CaptureAsync(CaptureMode.Window, source, explicitOutputPath);
 
     private async Task<SKBitmap> CaptureWindowAsync(
         WindowCaptureTarget target,
@@ -278,7 +411,8 @@ public sealed class CaptureCoordinator
     private async Task<OverlayResult?> RunOverlayAsync(
         SKBitmap screen,
         PixelRect virtualBounds,
-        IReadOnlyList<MonitorInfo> monitors)
+        IReadOnlyList<MonitorInfo> monitors,
+        IReadOnlyList<PixelRect>? visibleWindowBounds = null)
     {
         var completion = new TaskCompletionSource<OverlayResult?>(TaskCreationOptions.RunContinuationsAsynchronously);
         var overlays = new List<CaptureOverlayWindow>();
@@ -311,16 +445,39 @@ public sealed class CaptureCoordinator
 
         try
         {
+            var useUnifiedVirtualOverlay = monitors.Count > 1;
+            var overlayTargets = useUnifiedVirtualOverlay
+                ? new[]
+                {
+                    new MonitorInfo(
+                        0,
+                        monitors[0].Handle,
+                        "VIRTUAL_DESKTOP",
+                        virtualBounds,
+                        virtualBounds,
+                        monitors.FirstOrDefault(m => m.IsPrimary)?.Dpi ?? monitors[0].Dpi,
+                        IsPrimary: true),
+                }
+                : monitors.ToArray();
+
             await Task.Run(() =>
             {
-                foreach (var monitor in monitors)
+                if (useUnifiedVirtualOverlay)
                 {
-                    var cropRect = monitor.Bounds.Offset(-virtualBounds.X, -virtualBounds.Y);
-                    crops.Add(ImageCodec.Crop(screen, cropRect));
+                    crops.Add(screen);
+                    screenDisposed = true;
                 }
+                else
+                {
+                    foreach (var monitor in overlayTargets)
+                    {
+                        var cropRect = monitor.Bounds.Offset(-virtualBounds.X, -virtualBounds.Y);
+                        crops.Add(ImageCodec.Crop(screen, cropRect));
+                    }
 
-                screen.Dispose();
-                screenDisposed = true;
+                    screen.Dispose();
+                    screenDisposed = true;
+                }
 
                 foreach (var crop in crops)
                 {
@@ -328,13 +485,14 @@ public sealed class CaptureCoordinator
                 }
             });
 
-            for (var i = 0; i < monitors.Count; i++)
+            for (var i = 0; i < overlayTargets.Length; i++)
             {
                 var overlay = new CaptureOverlayWindow(
-                    monitors[i],
+                    overlayTargets[i],
                     crops[i],
                     bitmapSources[i],
-                    _state.Settings.ShowMagnifier);
+                    _state.Settings.ShowMagnifier,
+                    visibleWindowBounds);
                 overlay.Completed += (_, args) =>
                 {
                     Finish(new OverlayResult(args.Image, args.Bounds, args.Action));
@@ -387,7 +545,8 @@ public sealed class CaptureCoordinator
         SKBitmap image,
         OverlayAction action,
         CaptureMode mode,
-        CaptureInvocationSource source)
+        CaptureInvocationSource source,
+        string? explicitOutputPath = null)
     {
         try
         {
@@ -415,7 +574,24 @@ public sealed class CaptureCoordinator
             var png = await Task.Run(() => ImageCodec.Encode(image, ImageFormat.Png));
 
             string? savedPath = null;
-            if (action == OverlayAction.Save)
+            if (!string.IsNullOrWhiteSpace(explicitOutputPath))
+            {
+                var fullPath = Path.GetFullPath(explicitOutputPath);
+                var directory = Path.GetDirectoryName(fullPath);
+                if (!string.IsNullOrWhiteSpace(directory))
+                {
+                    Directory.CreateDirectory(directory);
+                }
+
+                var isJpeg = Path.GetExtension(fullPath).Equals(".jpg", StringComparison.OrdinalIgnoreCase) ||
+                    Path.GetExtension(fullPath).Equals(".jpeg", StringComparison.OrdinalIgnoreCase);
+                var outputBytes = isJpeg
+                    ? await Task.Run(() => ImageCodec.Encode(image, ImageFormat.Jpeg, settings.JpegQuality))
+                    : png;
+                await File.WriteAllBytesAsync(fullPath, outputBytes);
+                savedPath = fullPath;
+            }
+            else if (action == OverlayAction.Save)
             {
                 savedPath = await SaveAsAsync(image);
             }
@@ -432,6 +608,7 @@ public sealed class CaptureCoordinator
             {
                 if (!string.IsNullOrWhiteSpace(savedPath))
                 {
+                    tab.SavedFilePath = savedPath;
                     tab.IsSaved = true;
                 }
 

@@ -1,0 +1,96 @@
+<Window x:Class="Clippings.App.Views.ResizeImageDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:strings="clr-namespace:Clippings.App.Strings"
+        Title="{x:Static strings:AppStrings.ResizeDialogTitle}"
+        Width="380"
+        SizeToContent="Height"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource AppBackgroundBrush}"
+        Foreground="{DynamicResource TextPrimaryBrush}"
+        Icon="/Assets/clippings.ico"
+        UseLayoutRounding="True"
+        Loaded="OnLoaded"
+        Closed="OnClosed">
+
+    <StackPanel Margin="18">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="12" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0">
+                <TextBlock Text="{x:Static strings:AppStrings.ResizeWidthLabel}" Style="{StaticResource CaptionStyle}" Margin="0,0,0,4" />
+                <TextBox x:Name="WidthBox" TextChanged="OnWidthChanged" Padding="8,6" />
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+                <TextBlock Text="{x:Static strings:AppStrings.ResizeHeightLabel}" Style="{StaticResource CaptionStyle}" Margin="0,0,0,4" />
+                <TextBox x:Name="HeightBox" TextChanged="OnHeightChanged" Padding="8,6" />
+            </StackPanel>
+        </Grid>
+
+        <CheckBox x:Name="KeepAspectCheckBox"
+                  Content="{x:Static strings:AppStrings.ResizeKeepAspect}"
+                  IsChecked="True"
+                  Margin="0,12,0,0" />
+
+        <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+            <Button Content="50%" Tag="0.5" Style="{StaticResource SecondaryButtonStyle}" Padding="10,4" Click="OnPresetClick" />
+            <Button Content="75%" Tag="0.75" Style="{StaticResource SecondaryButtonStyle}" Padding="10,4" Margin="6,0,0,0" Click="OnPresetClick" />
+            <Button Content="100%" Tag="1.0" Style="{StaticResource SecondaryButtonStyle}" Padding="10,4" Margin="6,0,0,0" Click="OnPresetClick" />
+            <Button Content="150%" Tag="1.5" Style="{StaticResource SecondaryButtonStyle}" Padding="10,4" Margin="6,0,0,0" Click="OnPresetClick" />
+        </StackPanel>
+
+        <Border Background="{DynamicResource SurfaceBrush}"
+                BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="1"
+                CornerRadius="8"
+                Padding="12,10"
+                Margin="0,14,0,0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="6" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <TextBlock Grid.Row="0" Grid.Column="0"
+                           Text="{x:Static strings:AppStrings.ResizeOriginalFileSize}"
+                           Style="{StaticResource CaptionStyle}"
+                           VerticalAlignment="Center" />
+                <TextBlock x:Name="OriginalSizeText"
+                           Grid.Row="0" Grid.Column="1"
+                           HorizontalAlignment="Right"
+                           VerticalAlignment="Center"
+                           FontWeight="SemiBold"
+                           Text="{x:Static strings:AppStrings.ResizeCalculating}" />
+                <TextBlock Grid.Row="2" Grid.Column="0"
+                           Text="{x:Static strings:AppStrings.ResizeResizedFileSize}"
+                           Style="{StaticResource CaptionStyle}"
+                           VerticalAlignment="Center" />
+                <TextBlock x:Name="ResizedSizeText"
+                           Grid.Row="2" Grid.Column="1"
+                           HorizontalAlignment="Right"
+                           VerticalAlignment="Center"
+                           FontWeight="SemiBold"
+                           Text="{x:Static strings:AppStrings.ResizeCalculating}" />
+            </Grid>
+        </Border>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
+            <Button Content="{x:Static strings:AppStrings.ActionConfirm}"
+                    Style="{StaticResource PrimaryButtonStyle}"
+                    IsDefault="True"
+                    Click="OnConfirmClick" />
+            <Button Content="{x:Static strings:AppStrings.ActionCancel}"
+                    Style="{StaticResource SecondaryButtonStyle}"
+                    Margin="8,0,0,0"
+                    IsCancel="True" />
+        </StackPanel>
+    </StackPanel>
+</Window>

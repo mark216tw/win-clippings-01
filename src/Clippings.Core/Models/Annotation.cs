@@ -14,9 +14,17 @@ public sealed record Annotation
 
     public float FontSize { get; init; } = 24f;
 
+    public string? FontFamily { get; init; }
+
+    public bool IsBold { get; init; }
+
     public string? Text { get; init; }
 
     public int Number { get; init; }
+
+    public bool IsFilled { get; init; }
+
+    public bool HasTextBackdrop { get; init; }
 
     public Annotation Translate(float dx, float dy)
     {

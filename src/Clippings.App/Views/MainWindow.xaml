@@ -11,11 +11,15 @@
         Icon="/Assets/clippings.ico"
         WindowStartupLocation="CenterScreen"
         UseLayoutRounding="True"
+        AllowDrop="True"
+        PreviewDragOver="OnPreviewDragOver"
+        Drop="OnFileDrop"
         Loaded="OnLoaded"
         SourceInitialized="OnSourceInitialized"
         Closed="OnClosed"
         Closing="OnClosing"
-        PreviewKeyDown="OnPreviewKeyDown">
+        PreviewKeyDown="OnPreviewKeyDown"
+        PreviewKeyUp="OnPreviewKeyUp">
 
     <Grid>
         <Grid.ColumnDefinitions>
@@ -84,6 +88,13 @@
                                         AutomationProperties.Name="延遲擷取"
                                         Click="OnCaptureClick" />
                             </UniformGrid>
+                            <Button x:Name="ScrollingCaptureButton"
+                                    Content="{x:Static strings:AppStrings.CaptureScrolling}"
+                                    Style="{StaticResource SecondaryButtonStyle}"
+                                    Margin="0,6,0,0"
+                                    ToolTip="{x:Static strings:AppStrings.CaptureScrollingToolTip}"
+                                    AutomationProperties.Name="{x:Static strings:AppStrings.CaptureScrolling}"
+                                    Click="OnScrollingCaptureClick" />
                              <TextBlock x:Name="HotkeyWarning"
                                        Foreground="{DynamicResource DangerBrush}"
                                        FontSize="12"
@@ -117,6 +128,11 @@
                                     Style="{StaticResource SecondaryButtonStyle}"
                                     Margin="0,8,0,0"
                                     Click="OnFullScreenRecordingClick" />
+                            <Button x:Name="RegionRecordingButton"
+                                    Content="{x:Static strings:AppStrings.StartRegionRecording}"
+                                    Style="{StaticResource SecondaryButtonStyle}"
+                                    Margin="0,6,0,0"
+                                    Click="OnRegionRecordingClick" />
                             <Button x:Name="SelectWindowRecordingButton"
                                     Content="選擇視窗錄影"
                                     Style="{StaticResource PrimaryButtonStyle}"

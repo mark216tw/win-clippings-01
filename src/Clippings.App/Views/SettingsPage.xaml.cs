@@ -70,6 +70,12 @@ public partial class SettingsPage : UserControl
         ThemeCombo.ItemsSource = ThemeOptions;
         ThemeCombo.DisplayMemberPath = nameof(ThemeOption.DisplayName);
         ThemeCombo.SelectedValuePath = nameof(ThemeOption.Value);
+        LanguageCombo.ItemsSource = new LanguageOption[]
+        {
+            new("system", AppStrings.UiLanguageSystem),
+            new("zh-Hant", "繁體中文"),
+            new("en", "English"),
+        };
         FormatCombo.ItemsSource = new[] { "PNG", "JPEG" };
         AnnotateBackdropCombo.ItemsSource = new[] { "透明", "白板", "黑板" };
         AnnotateAutoHideSecondsCombo.ItemsSource = new[] { 3, 5, 10, 15, 30, 60 };
@@ -125,6 +131,7 @@ public partial class SettingsPage : UserControl
                 : 8_000_000;
             RecordingCursorCheck.IsChecked = settings.Recording.IncludeCursor;
             RecordingSystemAudioCheck.IsChecked = settings.Recording.IncludeSystemAudio;
+            RecordingMicrophoneCheck.IsChecked = settings.Recording.IncludeMicrophone;
             RecordingSystemAudioGainCombo.SelectedValue = settings.Recording.SystemAudioGain is 1.0 or 1.5 or 2.0 or 3.0
                 ? settings.Recording.SystemAudioGain
                 : 2.0;
@@ -142,6 +149,12 @@ public partial class SettingsPage : UserControl
             if (ThemeCombo.SelectedIndex < 0)
             {
                 ThemeCombo.SelectedValue = AppTheme.System;
+            }
+
+            LanguageCombo.SelectedValue = string.IsNullOrWhiteSpace(settings.UiLanguage) ? "system" : settings.UiLanguage;
+            if (LanguageCombo.SelectedIndex < 0)
+            {
+                LanguageCombo.SelectedValue = "system";
             }
 
             App.Current.ApplyTheme(GetSelectedTheme());
@@ -471,6 +484,7 @@ public partial class SettingsPage : UserControl
         settings.DefaultFormat = FormatCombo.SelectedIndex == 1 ? ImageFormat.Jpeg : ImageFormat.Png;
         settings.JpegQuality = Math.Clamp((int)Math.Round(JpegQualitySlider.Value), 1, 100);
         settings.Theme = GetSelectedTheme();
+        settings.UiLanguage = GetSelectedLanguage();
         settings.StartWithWindows = StartupCheck.IsChecked == true;
         settings.Annotation.ClickThrough = AnnotateClickThroughCheck.IsChecked == true;
         settings.Annotation.AutoHideSeconds = AnnotateAutoHideSecondsCombo.SelectedItem is int autoHideSeconds
@@ -485,6 +499,7 @@ public partial class SettingsPage : UserControl
         settings.Recording.Bitrate = RecordingBitrateCombo.SelectedValue is int bitrate ? bitrate : 8_000_000;
         settings.Recording.IncludeCursor = RecordingCursorCheck.IsChecked == true;
         settings.Recording.IncludeSystemAudio = RecordingSystemAudioCheck.IsChecked == true;
+        settings.Recording.IncludeMicrophone = RecordingMicrophoneCheck.IsChecked == true;
         settings.Recording.SystemAudioGain = RecordingSystemAudioGainCombo.SelectedValue is double audioGain
             ? audioGain
             : 2.0;
@@ -541,6 +556,7 @@ public partial class SettingsPage : UserControl
         FormatCombo.SelectedIndex == 1 ? ImageFormat.Jpeg : ImageFormat.Png,
         Math.Clamp((int)Math.Round(JpegQualitySlider.Value), 1, 100),
         GetSelectedTheme(),
+        GetSelectedLanguage(),
         StartupCheck.IsChecked == true,
         AnnotateClickThroughCheck.IsChecked == true,
         AnnotateAutoHideSecondsCombo.SelectedItem is int annotateAutoHideSeconds ? annotateAutoHideSeconds : 10,
@@ -553,6 +569,7 @@ public partial class SettingsPage : UserControl
         RecordingBitrateCombo.SelectedValue is int bitrate ? bitrate : 8_000_000,
         RecordingCursorCheck.IsChecked == true,
         RecordingSystemAudioCheck.IsChecked == true,
+        RecordingMicrophoneCheck.IsChecked == true,
         RecordingSystemAudioGainCombo.SelectedValue is double audioGain ? audioGain : 2.0,
         RecordingDelayCombo.SelectedItem is int recordingDelay ? recordingDelay : 0);
 
@@ -571,6 +588,9 @@ public partial class SettingsPage : UserControl
 
     private AppTheme GetSelectedTheme()
         => ThemeCombo.SelectedItem is ThemeOption option ? option.Value : AppTheme.System;
+
+    private string GetSelectedLanguage()
+        => LanguageCombo.SelectedValue as string ?? "system";
 
     private void MarkDirty()
     {
@@ -613,6 +633,7 @@ public partial class SettingsPage : UserControl
         ImageFormat DefaultFormat,
         int JpegQuality,
         AppTheme Theme,
+        string UiLanguage,
         bool StartWithWindows,
         bool AnnotateClickThrough,
         int AnnotateAutoHideSeconds,
@@ -623,10 +644,13 @@ public partial class SettingsPage : UserControl
         int RecordingBitrate,
         bool RecordingIncludeCursor,
         bool RecordingIncludeSystemAudio,
+        bool RecordingIncludeMicrophone,
         double RecordingSystemAudioGain,
         int RecordingDelaySeconds);
 
     private sealed record ThemeOption(AppTheme Value, string DisplayName);
+
+    private sealed record LanguageOption(string Value, string DisplayName);
 
     private sealed record BitrateOption(int Value, string DisplayName);
 

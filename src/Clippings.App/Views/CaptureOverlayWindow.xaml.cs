@@ -20,6 +20,8 @@ public enum OverlayAction
     Copy,
     Edit,
     Save,
+    Pin,
+    Ocr,
 }
 
 public sealed class OverlayCompletedEventArgs : EventArgs
@@ -59,9 +61,13 @@ public partial class CaptureOverlayWindow : Window
     private readonly BitmapSource _bitmapSource;
     private readonly MonitorInfo _monitor;
     private readonly bool _showMagnifier;
+    private readonly IReadOnlyList<PixelRect> _localWindowBounds;
 
     private Point _dragStart;
     private Point _dragCurrent;
+    private Point _lastPointerPosition;
+    private bool _hasPointerPosition;
+    private PixelRect _hoveredWindowRect;
     private bool _selecting;
     private bool _hasSelection;
     private bool _adjusting;
@@ -78,7 +84,8 @@ public partial class CaptureOverlayWindow : Window
         MonitorInfo monitor,
         SKBitmap bitmap,
         BitmapSource bitmapSource,
-        bool showMagnifier)
+        bool showMagnifier,
+        IReadOnlyList<PixelRect>? screenWindowBounds = null)
     {
         InitializeComponent();
 
@@ -86,6 +93,7 @@ public partial class CaptureOverlayWindow : Window
         _bitmap = bitmap;
         _bitmapSource = bitmapSource;
         _showMagnifier = showMagnifier;
+        _localWindowBounds = ConvertToLocalWindowBounds(screenWindowBounds, monitor.Bounds, bitmap.Width, bitmap.Height);
 
         FrozenImage.Source = _bitmapSource;
 
@@ -215,9 +223,12 @@ public partial class CaptureOverlayWindow : Window
         }
 
         var position = ClampToWindow(e.GetPosition(this));
+        _lastPointerPosition = position;
+        _hasPointerPosition = true;
 
         if (_selecting)
         {
+            WindowHoverBorder.Visibility = Visibility.Collapsed;
             _dragCurrent = position;
             _selection = BuildSelection();
             SetCrosshairCursor(position);
@@ -233,6 +244,7 @@ public partial class CaptureOverlayWindow : Window
             return;
         }
 
+        UpdateWindowHover(position);
         UpdatePointer(position);
     }
 
@@ -292,6 +304,8 @@ public partial class CaptureOverlayWindow : Window
         Cursor = Cursors.None;
         CursorLayer.Visibility = Visibility.Collapsed;
         MagnifierPanel.Visibility = Visibility.Collapsed;
+        WindowHoverBorder.Visibility = Visibility.Collapsed;
+        _hoveredWindowRect = PixelRect.Empty;
     }
 
     private void OnActionBarMouseEnter(object sender, MouseEventArgs e)
@@ -348,13 +362,84 @@ public partial class CaptureOverlayWindow : Window
 
         if (_selection.Width < MinimumSelectionSize || _selection.Height < MinimumSelectionSize)
         {
+            if (!_hoveredWindowRect.IsEmpty && !Keyboard.Modifiers.HasFlag(ModifierKeys.Alt))
+            {
+                _selection = _hoveredWindowRect;
+                _hoveredWindowRect = PixelRect.Empty;
+                WindowHoverBorder.Visibility = Visibility.Collapsed;
+                _hasSelection = true;
+                RenderSelection();
+                ShowActionBar();
+                return;
+            }
+
             ResetSelection();
             return;
         }
 
+        _hoveredWindowRect = PixelRect.Empty;
+        WindowHoverBorder.Visibility = Visibility.Collapsed;
         _hasSelection = true;
         RenderSelection();
         ShowActionBar();
+    }
+
+    private static IReadOnlyList<PixelRect> ConvertToLocalWindowBounds(
+        IReadOnlyList<PixelRect>? screenWindowBounds,
+        PixelRect monitorBounds,
+        int bitmapWidth,
+        int bitmapHeight)
+    {
+        if (screenWindowBounds is null || screenWindowBounds.Count == 0)
+        {
+            return [];
+        }
+
+        var list = new List<PixelRect>(screenWindowBounds.Count);
+        foreach (var rect in screenWindowBounds)
+        {
+            var local = rect.Offset(-monitorBounds.X, -monitorBounds.Y).ClampTo(bitmapWidth, bitmapHeight);
+            if (!local.IsEmpty && local.Width >= MinimumSelectionSize && local.Height >= MinimumSelectionSize)
+            {
+                list.Add(local);
+            }
+        }
+
+        return list;
+    }
+
+    private void UpdateWindowHover(Point position)
+    {
+        if (_hasSelection || _localWindowBounds.Count == 0 || Keyboard.Modifiers.HasFlag(ModifierKeys.Alt))
+        {
+            _hoveredWindowRect = PixelRect.Empty;
+            WindowHoverBorder.Visibility = Visibility.Collapsed;
+            return;
+        }
+
+        var px = (int)Math.Floor(position.X * ScaleX);
+        var py = (int)Math.Floor(position.Y * ScaleY);
+        var matched = PixelRect.Empty;
+        foreach (var rect in _localWindowBounds)
+        {
+            if (px >= rect.X && px < rect.Right && py >= rect.Y && py < rect.Bottom)
+            {
+                matched = rect;
+                break;
+            }
+        }
+
+        _hoveredWindowRect = matched;
+        if (matched.IsEmpty)
+        {
+            WindowHoverBorder.Visibility = Visibility.Collapsed;
+            return;
+        }
+
+        WindowHoverBorder.Margin = new Thickness(matched.X / ScaleX, matched.Y / ScaleY, 0, 0);
+        WindowHoverBorder.Width = Math.Max(0, matched.Width / ScaleX);
+        WindowHoverBorder.Height = Math.Max(0, matched.Height / ScaleY);
+        WindowHoverBorder.Visibility = Visibility.Visible;
     }
 
     private void OnMouseRightButtonDown(object sender, MouseButtonEventArgs e)
@@ -397,6 +482,14 @@ public partial class CaptureOverlayWindow : Window
 
         if (!_hasSelection)
         {
+            if (e.Key == Key.C &&
+                (Keyboard.Modifiers == ModifierKeys.None || Keyboard.Modifiers == ModifierKeys.Shift) &&
+                _hasPointerPosition)
+            {
+                CopyColorAtPointer(useRgbFormat: Keyboard.Modifiers == ModifierKeys.Shift);
+                e.Handled = true;
+            }
+
             return;
         }
 
@@ -438,6 +531,40 @@ public partial class CaptureOverlayWindow : Window
             Complete(OverlayAction.Copy);
             e.Handled = true;
         }
+        else if (e.Key == Key.P && Keyboard.Modifiers == ModifierKeys.None)
+        {
+            Complete(OverlayAction.Pin);
+            e.Handled = true;
+        }
+        else if (e.Key == Key.O && Keyboard.Modifiers == ModifierKeys.None)
+        {
+            Complete(OverlayAction.Ocr);
+            e.Handled = true;
+        }
+    }
+
+    private void OnPinClick(object sender, RoutedEventArgs e) => Complete(OverlayAction.Pin);
+
+    private void OnOcrClick(object sender, RoutedEventArgs e) => Complete(OverlayAction.Ocr);
+
+    private void CopyColorAtPointer(bool useRgbFormat)
+    {
+        var px = Math.Clamp((int)Math.Floor(_lastPointerPosition.X * ScaleX), 0, Math.Max(0, _bitmap.Width - 1));
+        var py = Math.Clamp((int)Math.Floor(_lastPointerPosition.Y * ScaleY), 0, Math.Max(0, _bitmap.Height - 1));
+        var color = _bitmap.GetPixel(px, py);
+        var text = useRgbFormat
+            ? $"rgb({color.Red}, {color.Green}, {color.Blue})"
+            : $"#{color.Red:X2}{color.Green:X2}{color.Blue:X2}";
+        try
+        {
+            Clipboard.SetText(text);
+        }
+        catch
+        {
+            // 剪貼簿暫時被其他程式佔用時不崩潰
+        }
+
+        Close();
     }
 
     private void OnCopyClick(object sender, RoutedEventArgs e) => Complete(OverlayAction.Copy);

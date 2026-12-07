@@ -14,7 +14,7 @@ public static class AnnotationRenderer
         SKCanvas canvas,
         Annotation annotation,
         SKTypeface typeface,
-        Func<Annotation, SKRect, SKBitmap?>? mosaicResolver = null)
+        Func<Annotation, SKRect, SKBitmap?>? blurResolver = null)
     {
         ArgumentNullException.ThrowIfNull(canvas);
         ArgumentNullException.ThrowIfNull(annotation);
@@ -44,10 +44,10 @@ public static class AnnotationRenderer
                 canvas.DrawLine(ToPoint(annotation.Points[0]), ToPoint(annotation.Points[^1]), paint);
                 break;
             case AnnotationTool.Rectangle:
-                canvas.DrawRect(GetRect(annotation), paint);
+                DrawRectangle(canvas, annotation, paint);
                 break;
             case AnnotationTool.Ellipse:
-                canvas.DrawOval(GetRect(annotation), paint);
+                DrawEllipse(canvas, annotation, paint);
                 break;
             case AnnotationTool.Pen:
                 DrawPen(canvas, annotation, paint);
@@ -58,8 +58,11 @@ public static class AnnotationRenderer
             case AnnotationTool.Text:
                 DrawTextAnnotation(canvas, annotation, typeface);
                 break;
-            case AnnotationTool.Mosaic:
-                DrawMosaic(canvas, annotation, mosaicResolver);
+            case AnnotationTool.Blur:
+                DrawBlur(canvas, annotation, blurResolver);
+                break;
+            case AnnotationTool.Spotlight:
+                DrawSpotlight(canvas, annotation);
                 break;
             case AnnotationTool.Number:
                 DrawNumber(canvas, annotation, typeface);
@@ -138,7 +141,11 @@ public static class AnnotationRenderer
             .Replace('\r', '\n');
         var lines = normalizedText.Split('\n');
 
-        using var font = new SKFont(typeface, fontSize, 1f, 0f);
+        var resolvedTypeface = EditorFontCatalog.ResolveTypeface(annotation.FontFamily, typeface, annotation.IsBold);
+        using var font = new SKFont(resolvedTypeface, fontSize, 1f, 0f)
+        {
+            Embolden = annotation.IsBold && !resolvedTypeface.IsBold,
+        };
         var maxWidth = fontSize;
         foreach (var line in lines)
         {
@@ -191,6 +198,73 @@ public static class AnnotationRenderer
         => ToArgb(tool == AnnotationTool.Highlighter ? color.WithAlpha(HighlighterAlpha) : color);
 
     private static SKPoint ToPoint(Vector2 point) => new(point.X, point.Y);
+
+    private static void DrawRectangle(SKCanvas canvas, Annotation annotation, SKPaint paint)
+    {
+        var rect = GetRect(annotation);
+        if (annotation.IsFilled)
+        {
+            using var fill = new SKPaint
+            {
+                IsAntialias = true,
+                Style = SKPaintStyle.Fill,
+                Color = ToSKColor(annotation.ColorArgb).WithAlpha(90),
+            };
+            canvas.DrawRect(rect, fill);
+        }
+
+        canvas.DrawRect(rect, paint);
+    }
+
+    private static void DrawEllipse(SKCanvas canvas, Annotation annotation, SKPaint paint)
+    {
+        var rect = GetRect(annotation);
+        if (annotation.IsFilled)
+        {
+            using var fill = new SKPaint
+            {
+                IsAntialias = true,
+                Style = SKPaintStyle.Fill,
+                Color = ToSKColor(annotation.ColorArgb).WithAlpha(90),
+            };
+            canvas.DrawOval(rect, fill);
+        }
+
+        canvas.DrawOval(rect, paint);
+    }
+
+    private static void DrawSpotlight(SKCanvas canvas, Annotation annotation)
+    {
+        if (annotation.Points.Count < 2)
+        {
+            return;
+        }
+
+        var rect = GetRect(annotation);
+        if (rect.Width < 1 || rect.Height < 1)
+        {
+            return;
+        }
+
+        canvas.Save();
+        canvas.ClipRect(rect, SKClipOperation.Difference, antialias: true);
+        using var dimPaint = new SKPaint
+        {
+            Style = SKPaintStyle.Fill,
+            Color = new SKColor(0, 0, 0, 145),
+        };
+        canvas.DrawRect(canvas.LocalClipBounds, dimPaint);
+        canvas.Restore();
+
+        using var borderPaint = new SKPaint
+        {
+            IsAntialias = true,
+            Style = SKPaintStyle.Stroke,
+            StrokeWidth = MathF.Max(1.5f, annotation.StrokeWidth * 0.5f),
+            Color = ToSKColor(annotation.ColorArgb),
+        };
+        canvas.DrawRect(rect, borderPaint);
+    }
 
     private static void DrawArrow(SKCanvas canvas, Annotation annotation, SKPaint paint)
     {
@@ -277,11 +351,16 @@ public static class AnnotationRenderer
             return;
         }
 
-        using var font = new SKFont(typeface, annotation.FontSize, 1f, 0f);
+        var textColor = ToSKColor(annotation.ColorArgb);
+        var resolvedTypeface = EditorFontCatalog.ResolveTypeface(annotation.FontFamily, typeface, annotation.IsBold);
+        using var font = new SKFont(resolvedTypeface, annotation.FontSize, 1f, 0f)
+        {
+            Embolden = annotation.IsBold && !resolvedTypeface.IsBold,
+        };
         using var paint = new SKPaint
         {
             IsAntialias = true,
-            Color = ToSKColor(annotation.ColorArgb),
+            Color = textColor,
             Style = SKPaintStyle.Fill,
         };
 
@@ -291,6 +370,29 @@ public static class AnnotationRenderer
             .Replace("\r\n", "\n", StringComparison.Ordinal)
             .Replace('\r', '\n');
         var lines = normalizedText.Split('\n');
+
+        if (annotation.HasTextBackdrop)
+        {
+            var bounds = MeasureTextBounds(annotation, typeface);
+            var padX = MathF.Max(6f, annotation.FontSize * 0.25f);
+            var padY = MathF.Max(3f, annotation.FontSize * 0.14f);
+            var bgRect = SKRect.Create(
+                bounds.Left - padX,
+                bounds.Top - padY,
+                bounds.Width + padX * 2f,
+                bounds.Height + padY * 2f);
+            var luminance = 0.299 * textColor.Red + 0.587 * textColor.Green + 0.114 * textColor.Blue;
+            var backdropColor = luminance > 160
+                ? new SKColor(0x18, 0x1A, 0x20, 210)
+                : new SKColor(0xFF, 0xFF, 0xFF, 225);
+            using var bgPaint = new SKPaint
+            {
+                IsAntialias = true,
+                Style = SKPaintStyle.Fill,
+                Color = backdropColor,
+            };
+            canvas.DrawRoundRect(bgRect, 6f, 6f, bgPaint);
+        }
         for (var i = 0; i < lines.Length; i++)
         {
             canvas.DrawText(
@@ -303,12 +405,12 @@ public static class AnnotationRenderer
         }
     }
 
-    private static void DrawMosaic(
+    private static void DrawBlur(
         SKCanvas canvas,
         Annotation annotation,
-        Func<Annotation, SKRect, SKBitmap?>? mosaicResolver)
+        Func<Annotation, SKRect, SKBitmap?>? blurResolver)
     {
-        if (mosaicResolver is null || annotation.Points.Count < 2)
+        if (blurResolver is null || annotation.Points.Count < 2)
         {
             return;
         }
@@ -319,8 +421,8 @@ public static class AnnotationRenderer
             return;
         }
 
-        var mosaic = mosaicResolver(annotation, rect);
-        if (mosaic is null || mosaic.Width < 1 || mosaic.Height < 1)
+        var blurred = blurResolver(annotation, rect);
+        if (blurred is null || blurred.Width < 1 || blurred.Height < 1)
         {
             return;
         }
@@ -328,8 +430,8 @@ public static class AnnotationRenderer
         canvas.Save();
         canvas.ClipRect(rect);
         canvas.DrawBitmap(
-            mosaic,
-            SKRect.Create(0, 0, mosaic.Width, mosaic.Height),
+            blurred,
+            SKRect.Create(0, 0, blurred.Width, blurred.Height),
             rect,
             new SKSamplingOptions(SKFilterMode.Nearest, SKMipmapMode.None));
         canvas.Restore();

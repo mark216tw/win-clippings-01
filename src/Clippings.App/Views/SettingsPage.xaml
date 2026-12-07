@@ -29,6 +29,10 @@
                         <TextBlock Text="主題" VerticalAlignment="Center" Margin="0,0,10,0" />
                         <ComboBox x:Name="ThemeCombo" Width="160" />
                     </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                        <TextBlock Text="{x:Static strings:AppStrings.UiLanguageLabel}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                        <ComboBox x:Name="LanguageCombo" Width="160" DisplayMemberPath="DisplayName" SelectedValuePath="Value" />
+                    </StackPanel>
                 </StackPanel>
             </Border>
 
@@ -253,10 +257,13 @@
                               Content="錄製滑鼠游標（Windows 10 2004 以上）"
                               Margin="0,12,0,0" />
                     <CheckBox x:Name="RecordingSystemAudioCheck"
-                              Content="錄製電腦播放的聲音（不包含麥克風）"
+                              Content="錄製電腦播放的聲音"
                               Margin="0,8,0,0"
                               Checked="OnRecordingSystemAudioChanged"
                               Unchecked="OnRecordingSystemAudioChanged" />
+                    <CheckBox x:Name="RecordingMicrophoneCheck"
+                              Content="錄製麥克風聲音（可與系統音訊混音）"
+                              Margin="0,8,0,0" />
                     <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
                         <TextBlock Text="系統音訊音量" VerticalAlignment="Center" Margin="0,0,10,0" />
                         <ComboBox x:Name="RecordingSystemAudioGainCombo"

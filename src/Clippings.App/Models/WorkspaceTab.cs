@@ -21,6 +21,8 @@ public sealed class WorkspaceTab : ObservableObject
 
     public string? TempPath { get; set; }
 
+    public string? SavedFilePath { get; set; }
+
     public byte[]? MemoryImage { get; set; }
 
     public bool HasTempFile => !string.IsNullOrWhiteSpace(TempPath);

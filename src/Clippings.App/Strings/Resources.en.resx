@@ -1,0 +1,180 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="AppName" xml:space="preserve"><value>Clippings</value></data>
+  <data name="WorkspaceTitle" xml:space="preserve"><value>Captures</value></data>
+  <data name="WorkspaceEmpty" xml:space="preserve"><value>No captures yet. Press Ctrl+Shift+X or use the buttons below.</value></data>
+  <data name="WorkspaceCloseAll" xml:space="preserve"><value>Close All</value></data>
+  <data name="WorkspaceCloseTab" xml:space="preserve"><value>Close Tab</value></data>
+  <data name="WorkspaceRenameTab" xml:space="preserve"><value>Rename</value></data>
+  <data name="WorkspaceOpenFileLocation" xml:space="preserve"><value>Open File Location</value></data>
+  <data name="WorkspaceSaveAll" xml:space="preserve"><value>Save All Unsaved Tabs</value></data>
+  <data name="WorkspaceTabName" xml:space="preserve"><value>Tab Name</value></data>
+  <data name="ColorCopiedFormat" xml:space="preserve"><value>Copied color {0}</value></data>
+  <data name="SavedAllTabsFormat" xml:space="preserve"><value>Saved {0} tab(s) to {1}</value></data>
+  <data name="NoUnsavedTabs" xml:space="preserve"><value>No unsaved tabs.</value></data>
+  <data name="WorkspaceRestoreTab" xml:space="preserve"><value>Restore</value></data>
+  <data name="WorkspaceRestoreAll" xml:space="preserve"><value>Restore All</value></data>
+  <data name="WorkspaceRestoreLimitReached" xml:space="preserve"><value>Tab limit reached; cannot restore.</value></data>
+  <data name="WorkspaceToastDismiss" xml:space="preserve"><value>Dismiss</value></data>
+  <data name="WorkspaceImageMissing" xml:space="preserve"><value>Image data not found; tab closed.</value></data>
+  <data name="WorkspaceTabLimitReached" xml:space="preserve"><value>Maximum of 20 tabs reached. Close a tab first.</value></data>
+  <data name="SettingsTitle" xml:space="preserve"><value>Settings</value></data>
+  <data name="ThemeSystem" xml:space="preserve"><value>Follow System</value></data>
+  <data name="ThemeLight" xml:space="preserve"><value>Light</value></data>
+  <data name="ThemeDark" xml:space="preserve"><value>Dark</value></data>
+  <data name="ThemeWarmPaper" xml:space="preserve"><value>Warm Paper</value></data>
+  <data name="ThemeSoftSage" xml:space="preserve"><value>Soft Sage</value></data>
+  <data name="ThemeDuskBlue" xml:space="preserve"><value>Dusk Blue</value></data>
+  <data name="ThemeDuskPurple" xml:space="preserve"><value>Dusk Purple</value></data>
+  <data name="ThemeInkGreenNight" xml:space="preserve"><value>Ink Green Night</value></data>
+  <data name="ThemeMistBlueMorning" xml:space="preserve"><value>Mist Blue Morning</value></data>
+  <data name="CaptureRegion" xml:space="preserve"><value>Region</value></data>
+  <data name="CaptureFullScreen" xml:space="preserve"><value>Full Screen</value></data>
+  <data name="CaptureDelayed" xml:space="preserve"><value>Delayed</value></data>
+  <data name="CaptureWindow" xml:space="preserve"><value>Window</value></data>
+  <data name="CaptureScrolling" xml:space="preserve"><value>Scrolling Capture</value></data>
+  <data name="CaptureScrollingToolTip" xml:space="preserve"><value>Select a scrollable area to auto-scroll and stitch (Esc to stop)</value></data>
+  <data name="ScreenAnnotation" xml:space="preserve"><value>Screen Annotate</value></data>
+  <data name="ScreenAnnotationToolTip" xml:space="preserve"><value>Start screen annotation</value></data>
+  <data name="StopScreenAnnotation" xml:space="preserve"><value>Stop Annotating</value></data>
+  <data name="StopScreenAnnotationToolTip" xml:space="preserve"><value>Stop current screen annotation</value></data>
+  <data name="ExitApp" xml:space="preserve"><value>Exit</value></data>
+  <data name="ExitAppToolTip" xml:space="preserve"><value>Completely exit Clippings (including tray)</value></data>
+  <data name="ExitAppDescription" xml:space="preserve"><value>Closing the window minimizes to tray; Exit quits Clippings completely.</value></data>
+  <data name="ExitBlockedByRecording" xml:space="preserve"><value>Recording in progress. Stop recording before exiting.</value></data>
+  <data name="StartWindowRecording" xml:space="preserve"><value>Record Window</value></data>
+  <data name="StartRegionRecording" xml:space="preserve"><value>Record Region</value></data>
+  <data name="StartFullScreenRecording" xml:space="preserve"><value>Record Screen</value></data>
+  <data name="RecordingFullScreen" xml:space="preserve"><value>Full Screen</value></data>
+  <data name="StopRecording" xml:space="preserve"><value>Stop Recording</value></data>
+  <data name="PauseRecording" xml:space="preserve"><value>Pause Recording</value></data>
+  <data name="ResumeRecording" xml:space="preserve"><value>Resume Recording</value></data>
+  <data name="RecordingPausedStatus" xml:space="preserve"><value>Paused</value></data>
+  <data name="OpenLastRecording" xml:space="preserve"><value>Open Last Recording</value></data>
+  <data name="OpenRecordingFolder" xml:space="preserve"><value>Open Recordings Folder</value></data>
+  <data name="CaptureCursor" xml:space="preserve"><value>Include Mouse Cursor</value></data>
+  <data name="CaptureCursorToolTip" xml:space="preserve"><value>Include mouse cursor in all capture modes (off by default)</value></data>
+  <data name="RegionCopyToolTip" xml:space="preserve"><value>Copy selection to clipboard (Ctrl+C)</value></data>
+  <data name="RegionPinToolTip" xml:space="preserve"><value>Pin selection to screen (P)</value></data>
+  <data name="RegionOcrToolTip" xml:space="preserve"><value>Offline OCR text recognition (O)</value></data>
+  <data name="RegionConfirmToolTip" xml:space="preserve"><value>Confirm and open in editor (Enter)</value></data>
+  <data name="RegionCancelToolTip" xml:space="preserve"><value>Clear selection (Esc)</value></data>
+  <data name="RegionCaptureHint" xml:space="preserve"><value>Drag to select; Shift for square; C to copy color; Arrows to nudge · Ctrl+C Copy · P Pin · O OCR · Enter Edit · Esc Cancel</value></data>
+  <data name="ActionPin" xml:space="preserve"><value>Pin</value></data>
+  <data name="PinToScreenToolTip" xml:space="preserve"><value>Pin to screen (always on top; pins crop selection if active)</value></data>
+  <data name="PinWindowTitle" xml:space="preserve"><value>Pinned Image</value></data>
+  <data name="PinResetSize" xml:space="preserve"><value>Reset 1:1 Size (Ctrl+0)</value></data>
+  <data name="PinKeepOnTop" xml:space="preserve"><value>Always on Top</value></data>
+  <data name="PinTopmostOn" xml:space="preserve"><value>Always on top: ON</value></data>
+  <data name="PinTopmostOff" xml:space="preserve"><value>Always on top: OFF</value></data>
+  <data name="PinClose" xml:space="preserve"><value>Close Pin</value></data>
+  <data name="PinCloseAll" xml:space="preserve"><value>Close All Pins</value></data>
+  <data name="ActionOcr" xml:space="preserve"><value>OCR Text</value></data>
+  <data name="OcrToolTip" xml:space="preserve"><value>Offline OCR text recognition (uses crop selection if active)</value></data>
+  <data name="ToolBlur" xml:space="preserve"><value>Gaussian Blur</value></data>
+  <data name="ToolBlurToolTip" xml:space="preserve"><value>Gaussian Blur (B)</value></data>
+  <data name="ToolSpotlight" xml:space="preserve"><value>Spotlight</value></data>
+  <data name="ToolSpotlightToolTip" xml:space="preserve"><value>Spotlight Dim (S)</value></data>
+  <data name="ToolFillStyle" xml:space="preserve"><value>Fill / Text Backdrop</value></data>
+  <data name="ToolFillStyleToolTip" xml:space="preserve"><value>Toggle translucent shape fill and text backdrop</value></data>
+  <data name="ToolFontFamily" xml:space="preserve"><value>Font Family</value></data>
+  <data name="ToolFontFamilyToolTip" xml:space="preserve"><value>Select text annotation font (Traditional Chinese fonts listed first)</value></data>
+  <data name="ToolFontBold" xml:space="preserve"><value>Bold</value></data>
+  <data name="ToolFontBoldToolTip" xml:space="preserve"><value>Toggle bold text annotation</value></data>
+  <data name="ActionResize" xml:space="preserve"><value>Resize</value></data>
+  <data name="ResizeToolTip" xml:space="preserve"><value>Resize image dimensions</value></data>
+  <data name="ResizeDialogTitle" xml:space="preserve"><value>Resize Image</value></data>
+  <data name="ResizeWidthLabel" xml:space="preserve"><value>Width (px)</value></data>
+  <data name="ResizeHeightLabel" xml:space="preserve"><value>Height (px)</value></data>
+  <data name="ResizeKeepAspect" xml:space="preserve"><value>Keep aspect ratio</value></data>
+  <data name="ResizeOriginalFileSize" xml:space="preserve"><value>Original file size</value></data>
+  <data name="ResizeResizedFileSize" xml:space="preserve"><value>Resized file size</value></data>
+  <data name="ResizeCalculating" xml:space="preserve"><value>Calculating...</value></data>
+  <data name="OcrDialogTitle" xml:space="preserve"><value>Recognized Text (Offline OCR)</value></data>
+  <data name="OcrLanguageLabel" xml:space="preserve"><value>Language</value></data>
+  <data name="OcrCopyAll" xml:space="preserve"><value>Copy All</value></data>
+  <data name="ActionClose" xml:space="preserve"><value>Close</value></data>
+  <data name="OcrRecognizing" xml:space="preserve"><value>Recognizing text...</value></data>
+  <data name="OcrNoTextFound" xml:space="preserve"><value>No text recognized.</value></data>
+  <data name="OcrCopiedToClipboard" xml:space="preserve"><value>Recognized and copied to clipboard.</value></data>
+  <data name="OcrCompleted" xml:space="preserve"><value>Recognition complete.</value></data>
+  <data name="OcrFailedPrefix" xml:space="preserve"><value>OCR failed: </value></data>
+  <data name="ActionUndo" xml:space="preserve"><value>Undo</value></data>
+  <data name="ActionRedo" xml:space="preserve"><value>Redo</value></data>
+  <data name="ActionFitWindow" xml:space="preserve"><value>Fit Window</value></data>
+  <data name="ActionActualPixels" xml:space="preserve"><value>1:1</value></data>
+  <data name="ActualPixelsToolTip" xml:space="preserve"><value>Actual pixels 100% (1 image pixel = 1 screen pixel)</value></data>
+  <data name="PixelZoomToolTipFormat" xml:space="preserve"><value>Logical zoom: {0:0}% | Actual pixel zoom: {1:0}%</value></data>
+  <data name="UndoToolTip" xml:space="preserve"><value>Undo (Ctrl+Z)</value></data>
+  <data name="RedoToolTip" xml:space="preserve"><value>Redo (Ctrl+Y)</value></data>
+  <data name="FitWindowToolTip" xml:space="preserve"><value>Fit to window (Ctrl+0)</value></data>
+  <data name="ActionCut" xml:space="preserve"><value>Cut</value></data>
+  <data name="ActionCopy" xml:space="preserve"><value>Copy</value></data>
+  <data name="CopyToolTip" xml:space="preserve"><value>Copy to clipboard (Ctrl+C); copies crop selection if active</value></data>
+  <data name="ActionPaste" xml:space="preserve"><value>Paste</value></data>
+  <data name="ActionSelectAll" xml:space="preserve"><value>Select All</value></data>
+  <data name="ActionEdit" xml:space="preserve"><value>Edit</value></data>
+  <data name="ActionSave" xml:space="preserve"><value>Save</value></data>
+  <data name="ActionSaveAs" xml:space="preserve"><value>Save As</value></data>
+  <data name="SaveAsToolTip" xml:space="preserve"><value>Save image (Ctrl+Shift+S)</value></data>
+  <data name="ActionOpenImage" xml:space="preserve"><value>Open Image</value></data>
+  <data name="OpenImageToolTip" xml:space="preserve"><value>Open image from clipboard or file</value></data>
+  <data name="OpenFromClipboard" xml:space="preserve"><value>Open from Clipboard</value></data>
+  <data name="OpenFromFile" xml:space="preserve"><value>Open File...</value></data>
+  <data name="OpenImageClipboardEmpty" xml:space="preserve"><value>No image in clipboard.</value></data>
+  <data name="OpenImageFileFilter" xml:space="preserve"><value>Image files (*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.webp)|*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.webp|All files (*.*)|*.*</value></data>
+  <data name="ActionConfirm" xml:space="preserve"><value>Confirm</value></data>
+  <data name="ActionCancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="ActionDelete" xml:space="preserve"><value>Delete</value></data>
+  <data name="ActionDeleteAll" xml:space="preserve"><value>Delete All</value></data>
+  <data name="ToolPan" xml:space="preserve"><value>Pan</value></data>
+  <data name="ToolPanToolTip" xml:space="preserve"><value>Pan (or hold Space / Right-drag)</value></data>
+  <data name="ToolPen" xml:space="preserve"><value>Pen</value></data>
+  <data name="ToolHighlighter" xml:space="preserve"><value>Highlighter</value></data>
+  <data name="ToolText" xml:space="preserve"><value>Text</value></data>
+  <data name="ToolNumber" xml:space="preserve"><value>Number</value></data>
+  <data name="ToolLine" xml:space="preserve"><value>Line</value></data>
+  <data name="ToolArrow" xml:space="preserve"><value>Arrow</value></data>
+  <data name="ToolRectangle" xml:space="preserve"><value>Rectangle</value></data>
+  <data name="ToolEllipse" xml:space="preserve"><value>Ellipse</value></data>
+  <data name="ToolEraser" xml:space="preserve"><value>Eraser</value></data>
+  <data name="ToolEraserToolTip" xml:space="preserve"><value>Eraser: drag to erase annotations</value></data>
+  <data name="ToolCrop" xml:space="preserve"><value>Crop</value></data>
+  <data name="ToolCropToolTip" xml:space="preserve"><value>Crop image (Enter to apply)</value></data>
+  <data name="RotateRight" xml:space="preserve"><value>Rotate Right</value></data>
+  <data name="RotateRightToolTip" xml:space="preserve"><value>Rotate 90° clockwise (flattens annotations)</value></data>
+  <data name="RotateLeft" xml:space="preserve"><value>Rotate Left</value></data>
+  <data name="RotateLeftToolTip" xml:space="preserve"><value>Rotate 90° counter-clockwise (flattens annotations)</value></data>
+  <data name="FlipVertical" xml:space="preserve"><value>Flip Vertical</value></data>
+  <data name="FlipVerticalToolTip" xml:space="preserve"><value>Flip vertically (flattens annotations)</value></data>
+  <data name="FlipHorizontal" xml:space="preserve"><value>Flip Horizontal</value></data>
+  <data name="FlipHorizontalToolTip" xml:space="preserve"><value>Flip horizontally (flattens annotations)</value></data>
+  <data name="ActionTransform" xml:space="preserve"><value>Transform</value></data>
+  <data name="TransformToolTip" xml:space="preserve"><value>Transform image: rotate, flip, and resize</value></data>
+  <data name="ActionMoreTools" xml:space="preserve"><value>More Actions</value></data>
+  <data name="MoreToolsToolTip" xml:space="preserve"><value>More actions: OCR, pin to screen, and fit to window</value></data>
+  <data name="SettingsSaved" xml:space="preserve"><value>Settings saved.</value></data>
+  <data name="InvalidHotkey" xml:space="preserve"><value>Invalid hotkey format, e.g. Ctrl+Shift+X.</value></data>
+  <data name="HotkeyInUse" xml:space="preserve"><value>Hotkey is already in use by another application.</value></data>
+  <data name="CaptureFailed" xml:space="preserve"><value>Capture failed. Please try again.</value></data>
+  <data name="ClipboardCopied" xml:space="preserve"><value>Copied to clipboard.</value></data>
+  <data name="ClipboardCopiedSelection" xml:space="preserve"><value>Selection copied to clipboard.</value></data>
+  <data name="ClipboardCopyFailed" xml:space="preserve"><value>Copy failed. Clipboard may be locked.</value></data>
+  <data name="Saved" xml:space="preserve"><value>Saved.</value></data>
+  <data name="AutoSaveFailed" xml:space="preserve"><value>Capture succeeded, but auto-save failed.</value></data>
+  <data name="CommandLineForwardFailed" xml:space="preserve"><value>Could not connect to running Clippings instance.</value></data>
+  <data name="RecordingStarted" xml:space="preserve"><value>Recording started.</value></data>
+  <data name="RecordingUnsupported" xml:space="preserve"><value>Screen recording is not supported on this Windows version.</value></data>
+  <data name="RecordingTargetUnavailable" xml:space="preserve"><value>Selected window is no longer available.</value></data>
+  <data name="RecordingMonitorUnavailable" xml:space="preserve"><value>No available monitor found.</value></data>
+  <data name="RecordingResizeWarning" xml:space="preserve"><value>Resizing or minimizing the target window will stop window recording.</value></data>
+  <data name="RecordingTrayToolTip" xml:space="preserve"><value>Clippings (Recording)</value></data>
+  <data name="RecordingTrayToolTipPaused" xml:space="preserve"><value>Clippings (Recording Paused)</value></data>
+  <data name="UiLanguageLabel" xml:space="preserve"><value>UI Language (restart for full effect)</value></data>
+  <data name="UiLanguageSystem" xml:space="preserve"><value>Follow System</value></data>
+</root>
+

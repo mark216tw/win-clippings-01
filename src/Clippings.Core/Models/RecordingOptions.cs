@@ -1,3 +1,5 @@
+using Clippings.Core.Editing;
+
 namespace Clippings.Core.Models;
 
 public sealed record RecordingOptions(
@@ -6,7 +8,10 @@ public sealed record RecordingOptions(
     uint Bitrate = 8_000_000,
     bool IncludeCursor = true,
     bool IncludeSystemAudio = false,
-    double SystemAudioGain = 2.0);
+    double SystemAudioGain = 2.0,
+    bool IncludeMicrophone = false,
+    double MicrophoneGain = 1.0,
+    PixelRect? CropRegion = null);
 
 public sealed class RecordingSettings
 {
@@ -21,6 +26,10 @@ public sealed class RecordingSettings
     public bool IncludeSystemAudio { get; set; }
 
     public double SystemAudioGain { get; set; } = 2.0;
+
+    public bool IncludeMicrophone { get; set; }
+
+    public double MicrophoneGain { get; set; } = 1.0;
 
     public int DelaySeconds { get; set; }
 

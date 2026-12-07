@@ -1,10 +1,34 @@
 using System.Diagnostics;
 using System.Text;
+using Clippings.Core.Editing;
 
 namespace Clippings.Platform.Interop;
 
 public sealed class WindowEnumerationService
 {
+    public IReadOnlyList<PixelRect> GetVisibleWindowBounds()
+    {
+        var bounds = new List<PixelRect>();
+        var seen = new HashSet<IntPtr>();
+        _ = NativeMethods.EnumWindows((handle, _) =>
+        {
+            if (!seen.Add(handle) || !WindowHelper.TryCreateCaptureTarget(handle, out var target))
+            {
+                return true;
+            }
+
+            if (WindowHelper.TryGetVisibleWindowBounds(target, out var rect) &&
+                !rect.IsEmpty && rect.Width >= 16 && rect.Height >= 16)
+            {
+                bounds.Add(rect);
+            }
+
+            return true;
+        }, IntPtr.Zero);
+
+        return bounds;
+    }
+
     public IReadOnlyList<WindowRecordingTarget> GetRecordingTargets()
     {
         var targets = new List<WindowRecordingTarget>();

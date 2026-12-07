@@ -28,6 +28,8 @@ public sealed class AppSettings
 
     public AppTheme Theme { get; set; } = AppTheme.System;
 
+    public string UiLanguage { get; set; } = "system";
+
     public bool StartWithWindows { get; set; }
 
     public bool ShowMagnifier { get; set; } = true;

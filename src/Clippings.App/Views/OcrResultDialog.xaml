@@ -1,0 +1,72 @@
+<Window x:Class="Clippings.App.Views.OcrResultDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:strings="clr-namespace:Clippings.App.Strings"
+        Title="{x:Static strings:AppStrings.OcrDialogTitle}"
+        Width="520"
+        Height="380"
+        MinWidth="380"
+        MinHeight="260"
+        Background="{DynamicResource AppBackgroundBrush}"
+        Foreground="{DynamicResource TextPrimaryBrush}"
+        Icon="/Assets/clippings.ico"
+        WindowStartupLocation="CenterScreen"
+        UseLayoutRounding="True"
+        KeyDown="OnKeyDown"
+        Closed="OnClosed">
+
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <DockPanel Grid.Row="0" Margin="0,0,0,10">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="{x:Static strings:AppStrings.OcrLanguageLabel}"
+                           Style="{StaticResource CaptionStyle}"
+                           VerticalAlignment="Center"
+                           Margin="0,0,8,0" />
+                <ComboBox x:Name="LanguageCombo"
+                          Width="180"
+                          DisplayMemberPath="DisplayName"
+                          SelectedValuePath="Tag"
+                          SelectionChanged="OnLanguageChanged"
+                          AutomationProperties.Name="{x:Static strings:AppStrings.OcrLanguageLabel}" />
+            </StackPanel>
+            <TextBlock x:Name="StatusLabel"
+                       Style="{StaticResource BodySecondaryStyle}"
+                       VerticalAlignment="Center"
+                       TextTrimming="CharacterEllipsis" />
+        </DockPanel>
+
+        <TextBox x:Name="ResultTextBox"
+                 Grid.Row="1"
+                 AcceptsReturn="True"
+                 TextWrapping="Wrap"
+                 VerticalScrollBarVisibility="Auto"
+                 HorizontalScrollBarVisibility="Disabled"
+                 FontSize="13.5"
+                 Padding="10"
+                 Background="{DynamicResource SurfaceBrush}"
+                 Foreground="{DynamicResource TextPrimaryBrush}"
+                 BorderBrush="{DynamicResource BorderBrush}"
+                 BorderThickness="1"
+                 AutomationProperties.Name="{x:Static strings:AppStrings.OcrDialogTitle}" />
+
+        <StackPanel Grid.Row="2"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Right"
+                    Margin="0,12,0,0">
+            <Button x:Name="CopyButton"
+                    Content="{x:Static strings:AppStrings.OcrCopyAll}"
+                    Style="{StaticResource PrimaryButtonStyle}"
+                    Click="OnCopyClick" />
+            <Button Content="{x:Static strings:AppStrings.ActionClose}"
+                    Style="{StaticResource SecondaryButtonStyle}"
+                    Margin="8,0,0,0"
+                    Click="OnCloseClick" />
+        </StackPanel>
+    </Grid>
+</Window>

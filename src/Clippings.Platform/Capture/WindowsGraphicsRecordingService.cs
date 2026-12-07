@@ -7,6 +7,7 @@ using Windows.Graphics.DirectX;
 using Windows.Graphics.DirectX.Direct3D11;
 using Windows.Graphics.Imaging;
 using Windows.Media.Core;
+using Windows.Media.Effects;
 using Windows.Media.MediaProperties;
 using Windows.Media.Transcoding;
 using Windows.Storage;
@@ -108,29 +109,41 @@ public sealed class WindowsGraphicsRecordingService
         TryDelete(temporaryPath);
 
         var initialSize = item.Size;
-        var outputSize = GetEvenSize(initialSize);
+        var sourceSize = GetEvenSize(initialSize);
+        var cropRegion = options.CropRegion is { IsEmpty: false } rawCrop
+            ? rawCrop.ClampTo(sourceSize.Width, sourceSize.Height)
+            : Core.Editing.PixelRect.Empty;
+        var outputSize = !cropRegion.IsEmpty
+            ? GetEvenSize(new SizeInt32(cropRegion.Width, cropRegion.Height))
+            : sourceSize;
         using var device = WindowsGraphicsCaptureService.CreateDevice();
         using var framePool = Direct3D11CaptureFramePool.CreateFreeThreaded(
             device,
             DirectXPixelFormat.B8G8R8A8UIntNormalized,
             FramePoolBufferCount,
-            outputSize);
+            sourceSize);
         using var session = framePool.CreateCaptureSession(item);
         if (OperatingSystem.IsWindowsVersionAtLeast(10, 0, 19041))
         {
             session.IsCursorCaptureEnabled = options.IncludeCursor;
         }
 
-        using var audioCapture = options.IncludeSystemAudio
-            ? new SystemAudioLoopbackCapture(control, options.SystemAudioGain)
+        var includeAudio = options.IncludeSystemAudio || options.IncludeMicrophone;
+        using var audioCapture = includeAudio
+            ? new MixedRecordingAudioCapture(
+                control,
+                options.IncludeSystemAudio,
+                options.SystemAudioGain,
+                options.IncludeMicrophone,
+                options.MicrophoneGain)
             : null;
         var source = CreateMediaSource(
-            outputSize,
+            sourceSize,
             options.FrameRate,
-            options.IncludeSystemAudio);
+            includeAudio);
         var pipeline = new RecordingPipeline(
             initialSize,
-            outputSize,
+            sourceSize,
             options.FrameRate,
             () => EnsureFreeSpace(directory),
             control,
@@ -154,11 +167,23 @@ public sealed class WindowsGraphicsRecordingService
             using (var output = await temporaryFile.OpenAsync(FileAccessMode.ReadWrite))
             {
                 var transcoder = new MediaTranscoder();
+                if (!cropRegion.IsEmpty)
+                {
+                    var clampedX = Math.Clamp(cropRegion.X, 0, Math.Max(0, sourceSize.Width - outputSize.Width));
+                    var clampedY = Math.Clamp(cropRegion.Y, 0, Math.Max(0, sourceSize.Height - outputSize.Height));
+                    var transform = new VideoTransformEffectDefinition
+                    {
+                        CropRectangle = new Windows.Foundation.Rect(clampedX, clampedY, outputSize.Width, outputSize.Height),
+                        OutputSize = new Windows.Foundation.Size(outputSize.Width, outputSize.Height),
+                    };
+                    transcoder.AddVideoEffect(transform.ActivatableClassId, true, transform.Properties);
+                }
+
                 var profile = CreateProfile(
                     outputSize,
                     options.FrameRate,
                     options.Bitrate,
-                    options.IncludeSystemAudio);
+                    includeAudio);
                 var prepared = await transcoder.PrepareMediaStreamSourceTranscodeAsync(source, output, profile);
                 if (!prepared.CanTranscode)
                 {
@@ -316,7 +341,7 @@ public sealed class WindowsGraphicsRecordingService
         private readonly Action _healthCheck;
         private readonly long _healthCheckInterval;
         private readonly RecordingControl _control;
-        private readonly SystemAudioLoopbackCapture? _audioCapture;
+        private readonly MixedRecordingAudioCapture? _audioCapture;
         private readonly IntPtr _windowHandle;
         private readonly bool _isWindowTarget;
         private readonly SemaphoreSlim _videoRequestGate = new(1, 1);
@@ -343,7 +368,7 @@ public sealed class WindowsGraphicsRecordingService
             uint frameRate,
             Action healthCheck,
             RecordingControl control,
-            SystemAudioLoopbackCapture? audioCapture,
+            MixedRecordingAudioCapture? audioCapture,
             IntPtr windowHandle,
             bool isWindowTarget)
         {

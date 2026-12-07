@@ -18,6 +18,7 @@ public sealed class RecordingCoordinator
     private readonly RecordingTargetPicker _targetPicker;
     private readonly RecordingCountdownService _countdown;
     private readonly RecordingOverlayService _overlay;
+    private readonly CaptureCoordinator _captureCoordinator;
     private readonly MonitorService _monitors;
     private readonly INotificationService _notifications;
     private readonly ILogger<RecordingCoordinator> _logger;
@@ -37,6 +38,7 @@ public sealed class RecordingCoordinator
         RecordingTargetPicker targetPicker,
         RecordingCountdownService countdown,
         RecordingOverlayService overlay,
+        CaptureCoordinator captureCoordinator,
         MonitorService monitors,
         AppState appState,
         INotificationService notifications,
@@ -46,6 +48,7 @@ public sealed class RecordingCoordinator
         _targetPicker = targetPicker;
         _countdown = countdown;
         _overlay = overlay;
+        _captureCoordinator = captureCoordinator;
         _monitors = monitors;
         _appState = appState;
         _notifications = notifications;
@@ -163,6 +166,39 @@ public sealed class RecordingCoordinator
         {
             _logger.LogWarning("Windows 拒絕將錄影目標帶到最前方：{Handle}", target.Handle);
         }
+
+        await StartRecordingAsync(target);
+    }
+
+    public async Task StartRegionAsync()
+    {
+        if (!TryBeginPreparing())
+        {
+            return;
+        }
+
+        await Task.Yield();
+        if (!IsSupported)
+        {
+            FailPreparing(AppStrings.RecordingUnsupported);
+            return;
+        }
+
+        var selected = await _captureCoordinator.SelectRegionAsync();
+        if (selected is not { } region)
+        {
+            EndPreparing();
+            return;
+        }
+
+        var target = new RecordingTarget(
+            RecordingTargetKind.Monitor,
+            region.Monitor.Handle,
+            0,
+            $"{AppStrings.StartRegionRecording} ({region.LocalRegion.Width}×{region.LocalRegion.Height})",
+            region.PhysicalBounds,
+            region.Monitor,
+            region.LocalRegion);
 
         await StartRecordingAsync(target);
     }
@@ -448,7 +484,10 @@ public sealed class RecordingCoordinator
                 checked((uint)settings.Bitrate),
                 settings.IncludeCursor,
                 settings.IncludeSystemAudio,
-                settings.SystemAudioGain);
+                settings.SystemAudioGain,
+                settings.IncludeMicrophone,
+                settings.MicrophoneGain,
+                target.CropRegion);
             var wait = (CancellationToken cancellationToken) => WaitBeforeRecordingAsync(
                 target,
                 settings.DelaySeconds,

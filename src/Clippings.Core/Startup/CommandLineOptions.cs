@@ -6,6 +6,10 @@ public sealed record CommandLineOptions
 
     public bool AutoStart { get; init; }
 
+    public bool Wait { get; init; }
+
+    public string? OutputPath { get; init; }
+
     public bool HideMainWindow => Command switch
     {
         StartupCommand.CaptureRegion or
@@ -37,14 +41,35 @@ public sealed record CommandLineOptions
         }
 
         var autoStart = false;
+        var wait = false;
+        string? outputPath = null;
         var command = StartupCommand.None;
 
-        foreach (var rawArgument in args)
+        for (var i = 0; i < args.Count; i++)
         {
-            var argument = rawArgument?.Trim() ?? string.Empty;
+            var argument = args[i]?.Trim() ?? string.Empty;
             if (argument.Equals("--autostart", StringComparison.OrdinalIgnoreCase))
             {
                 autoStart = true;
+                continue;
+            }
+
+            if (argument.Equals("--wait", StringComparison.OrdinalIgnoreCase))
+            {
+                wait = true;
+                continue;
+            }
+
+            if (argument.Equals("--output", StringComparison.OrdinalIgnoreCase) ||
+                argument.Equals("-o", StringComparison.OrdinalIgnoreCase))
+            {
+                if (i + 1 >= args.Count || string.IsNullOrWhiteSpace(args[i + 1]))
+                {
+                    invalidArgument = argument;
+                    return false;
+                }
+
+                outputPath = args[++i].Trim();
                 continue;
             }
 
@@ -64,7 +89,13 @@ public sealed record CommandLineOptions
             command = parsed;
         }
 
-        options = new CommandLineOptions { Command = command, AutoStart = autoStart };
+        options = new CommandLineOptions
+        {
+            Command = command,
+            AutoStart = autoStart,
+            Wait = wait,
+            OutputPath = outputPath,
+        };
         return true;
     }
 

@@ -117,6 +117,7 @@ public partial class App : Application
 
         _notifications = _services.GetRequiredService<TrayNotificationService>();
         State = _services.GetRequiredService<AppState>();
+        ApplyUiLanguage(State.Settings.UiLanguage);
         State.SettingsChanged += OnSettingsChanged;
 
         if (!options.HideMainWindow)
@@ -148,7 +149,7 @@ public partial class App : Application
             _ = LegacyDataCleanup.RunAsync(PathUtil.DefaultDataRoot);
         });
 
-        ExecuteStartupCommand(options.Command);
+        ExecuteStartupCommand(options);
 
         if (options.HideMainWindow && options.Command == StartupCommand.None)
         {
@@ -286,35 +287,45 @@ public partial class App : Application
                 ShowMainWindow();
                 break;
             default:
-                ExecuteStartupCommand(options.Command);
+                ExecuteStartupCommand(options);
                 break;
         }
     }
 
-    private void ExecuteStartupCommand(StartupCommand command)
+    private void ExecuteStartupCommand(CommandLineOptions options)
     {
+        var command = options.Command;
         if (_services is null || command is StartupCommand.None or StartupCommand.Help or StartupCommand.Show)
         {
             return;
         }
 
-        switch (command)
+        Task? task = command switch
         {
-            case StartupCommand.CaptureRegion:
-                _ = EnsureCoordinator().CaptureRegionAsync(CaptureInvocationSource.CommandLine);
-                break;
-            case StartupCommand.CaptureFullScreen:
-                _ = EnsureCoordinator().CaptureFullScreenAsync(CaptureInvocationSource.CommandLine);
-                break;
-            case StartupCommand.CaptureMonitor:
-                _ = EnsureCoordinator().CaptureMonitorAsync(CaptureInvocationSource.CommandLine);
-                break;
-            case StartupCommand.CaptureWindow:
-                _ = EnsureCoordinator().CaptureWindowAsync(CaptureInvocationSource.CommandLine);
-                break;
-            case StartupCommand.Annotate:
-                EnsureAnnotations().Toggle();
-                break;
+            StartupCommand.CaptureRegion => EnsureCoordinator().CaptureRegionAsync(CaptureInvocationSource.CommandLine, options.OutputPath),
+            StartupCommand.CaptureFullScreen => EnsureCoordinator().CaptureFullScreenAsync(CaptureInvocationSource.CommandLine, options.OutputPath),
+            StartupCommand.CaptureMonitor => EnsureCoordinator().CaptureMonitorAsync(CaptureInvocationSource.CommandLine, options.OutputPath),
+            StartupCommand.CaptureWindow => EnsureCoordinator().CaptureWindowAsync(CaptureInvocationSource.CommandLine, options.OutputPath),
+            _ => null,
+        };
+
+        if (command == StartupCommand.Annotate)
+        {
+            EnsureAnnotations().Toggle();
+            return;
+        }
+
+        if (task is not null && options.Wait && !string.IsNullOrWhiteSpace(options.OutputPath))
+        {
+            _ = task.ContinueWith(
+                t =>
+                {
+                    if (t.IsCompletedSuccessfully && ConsoleBridge.TryAttachToParent())
+                    {
+                        ConsoleBridge.WriteLine(Path.GetFullPath(options.OutputPath));
+                    }
+                },
+                TaskScheduler.Default);
         }
     }
 
@@ -347,7 +358,10 @@ public partial class App : Application
         services.AddSingleton<RecordingCountdownService>();
         services.AddSingleton<RecordingOverlayService>();
         services.AddSingleton<CaptureWorkspaceService>();
+        services.AddSingleton<PinnedImageService>();
+        services.AddSingleton<Clippings.Platform.Ocr.WindowsOcrService>();
         services.AddSingleton<CaptureCoordinator>();
+        services.AddSingleton<ScrollingCaptureService>();
         services.AddSingleton<RecordingCoordinator>();
         services.AddSingleton<ScreenAnnotationService>();
         services.AddSingleton<GlobalHotkeyService>();
@@ -634,9 +648,27 @@ public partial class App : Application
         }
 
         var settings = State.Settings;
+        ApplyUiLanguage(settings.UiLanguage);
         ApplyTheme(settings.Theme);
         StartupRegistrar.SetEnabled(settings.StartWithWindows);
         _mainWindow?.RefreshSettingsSummary();
+    }
+
+    internal static void ApplyUiLanguage(string? language)
+    {
+        try
+        {
+            var culture = string.IsNullOrWhiteSpace(language) ||
+                language.Equals("system", StringComparison.OrdinalIgnoreCase)
+                ? System.Globalization.CultureInfo.InstalledUICulture
+                : System.Globalization.CultureInfo.GetCultureInfo(language);
+            System.Globalization.CultureInfo.DefaultThreadCurrentUICulture = culture;
+            Thread.CurrentThread.CurrentUICulture = culture;
+        }
+        catch (System.Globalization.CultureNotFoundException)
+        {
+            // 不支援的文化設定時退回系統預設
+        }
     }
 
     internal void ApplyTheme(AppTheme theme)
@@ -706,6 +738,7 @@ public partial class App : Application
         IsExiting = true;
         _mainWindow = null;
         _annotations?.Stop();
+        _services?.GetService<PinnedImageService>()?.CloseAll();
 
         if (_recording is not null)
         {

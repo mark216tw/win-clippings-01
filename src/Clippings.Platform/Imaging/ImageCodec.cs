@@ -16,6 +16,17 @@ public static class ImageCodec
         return data.ToArray();
     }
 
+    public static long MeasureEncodedSize(SKBitmap bitmap, ImageFormat format, int quality = 90)
+    {
+        ArgumentNullException.ThrowIfNull(bitmap);
+        using var image = SKImage.FromBitmap(bitmap);
+        using var data = image.Encode(
+            format == ImageFormat.Png ? SKEncodedImageFormat.Png : SKEncodedImageFormat.Jpeg,
+            Math.Clamp(quality, 1, 100));
+
+        return data?.Size ?? 0;
+    }
+
     public static SKBitmap Decode(byte[] bytes)
     {
         ArgumentNullException.ThrowIfNull(bytes);
@@ -145,6 +156,26 @@ public static class ImageCodec
             image,
             SKRect.Create(0, 0, width, height),
             new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.Linear));
+        canvas.Flush();
+        return result;
+    }
+
+    public static SKBitmap Resize(SKBitmap source, int width, int height)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        if (width <= 0 || height <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(width), "調整後的影像尺寸必須大於零。");
+        }
+
+        var result = new SKBitmap(new SKImageInfo(width, height, SKColorType.Bgra8888, SKAlphaType.Premul));
+        using var canvas = new SKCanvas(result);
+        canvas.Clear(SKColors.Transparent);
+        using var image = SKImage.FromBitmap(source);
+        canvas.DrawImage(
+            image,
+            SKRect.Create(0, 0, width, height),
+            new SKSamplingOptions(SKCubicResampler.CatmullRom));
         canvas.Flush();
         return result;
     }

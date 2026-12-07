@@ -69,12 +69,26 @@
                                           StrokeLineJoin="Round" />
                                 </Viewbox>
                             </RadioButton>
-                            <RadioButton x:Name="MosaicToolButton" GroupName="EditorTool" Style="{StaticResource EditorToolButtonStyle}"
-                                         Tag="{x:Static models:AnnotationTool.Mosaic}" Click="OnToolButtonClick"
-                                         ToolTip="{x:Static strings:AppStrings.ToolMosaic}" AutomationProperties.Name="{x:Static strings:AppStrings.ToolMosaic}">
+                            <RadioButton x:Name="BlurToolButton" GroupName="EditorTool" Style="{StaticResource EditorToolButtonStyle}"
+                                         Tag="{x:Static models:AnnotationTool.Blur}" Click="OnToolButtonClick"
+                                         ToolTip="{x:Static strings:AppStrings.ToolBlurToolTip}" AutomationProperties.Name="{x:Static strings:AppStrings.ToolBlur}">
                                 <Viewbox Width="16" Height="16">
                                     <Path Width="16" Height="16"
-                                          Data="M1,1 L6,1 L6,6 L1,6 Z M9,1 L15,1 L15,7 L9,7 Z M1,9 L7,9 L7,15 L1,15 Z M10,10 L15,10 L15,15 L10,15 Z"
+                                          Data="M8,2 C5,5.5 3.5,8 3.5,10.2 A4.5,4.5 0 0 0 12.5,10.2 C12.5,8 11,5.5 8,2 Z"
+                                          Fill="Transparent"
+                                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"
+                                          StrokeThickness="1.5"
+                                          StrokeStartLineCap="Round"
+                                          StrokeEndLineCap="Round"
+                                          StrokeLineJoin="Round" />
+                                </Viewbox>
+                            </RadioButton>
+                            <RadioButton x:Name="SpotlightToolButton" GroupName="EditorTool" Style="{StaticResource EditorToolButtonStyle}"
+                                         Tag="{x:Static models:AnnotationTool.Spotlight}" Click="OnToolButtonClick"
+                                         ToolTip="{x:Static strings:AppStrings.ToolSpotlightToolTip}" AutomationProperties.Name="{x:Static strings:AppStrings.ToolSpotlight}">
+                                <Viewbox Width="16" Height="16">
+                                    <Path Width="16" Height="16"
+                                          Data="M8,4 A4,4 0 1 1 7.99,4 M8,1 L8,2.2 M8,13.8 L8,15 M1,8 L2.2,8 M13.8,8 L15,8 M3,3 L4,4 M12,12 L13,13 M13,3 L12,4 M4,12 L3,13"
                                           Fill="Transparent"
                                           Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"
                                           StrokeThickness="1.5"
@@ -270,55 +284,123 @@
                                     </DataTemplate>
                                 </ComboBox.ItemTemplate>
                             </ComboBox>
+                            <ToggleButton x:Name="FillStyleToggle"
+                                          Margin="6,0,0,0"
+                                          Width="30"
+                                          Height="30"
+                                          Click="OnFillStyleToggleClick"
+                                          ToolTip="{x:Static strings:AppStrings.ToolFillStyleToolTip}"
+                                          AutomationProperties.Name="{x:Static strings:AppStrings.ToolFillStyle}">
+                                <Viewbox Width="15" Height="15">
+                                    <Path Width="16" Height="16"
+                                          Data="M3,3 L13,3 L13,13 L3,13 Z"
+                                          Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}"
+                                          Opacity="0.55"
+                                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}"
+                                          StrokeThickness="1.5" />
+                                </Viewbox>
+                            </ToggleButton>
                         </StackPanel>
                     </Border>
 
                     <Border Style="{StaticResource EditorToolGroupStyle}">
                         <StackPanel Orientation="Horizontal">
-                            <Button x:Name="RotateRightButton" Style="{StaticResource EditorActionButtonStyle}" Click="OnRotateRightClick"
-                                    ToolTip="{x:Static strings:AppStrings.RotateRightToolTip}" AutomationProperties.Name="{x:Static strings:AppStrings.RotateRight}">
+                            <Button x:Name="TransformMenuButton" Style="{StaticResource EditorDropdownButtonStyle}" Click="OnDropdownMenuButtonClick"
+                                    ToolTip="{x:Static strings:AppStrings.TransformToolTip}" AutomationProperties.Name="{x:Static strings:AppStrings.ActionTransform}">
+                                <Button.ContextMenu>
+                                    <ContextMenu Placement="Bottom">
+                                        <MenuItem x:Name="RotateRightMenuItem"
+                                                  Header="{x:Static strings:AppStrings.RotateRight}"
+                                                  ToolTip="{x:Static strings:AppStrings.RotateRightToolTip}"
+                                                  Click="OnRotateRightClick">
+                                            <MenuItem.Icon>
+                                                <Viewbox Width="16" Height="16">
+                                                    <Path Width="16" Height="16"
+                                                          Data="M13.66,10 A6,6 0 1 1 12.25,3.76 L15.33,6.67 M15.33,2.67 L15.33,6.67 L11.33,6.67"
+                                                          Fill="Transparent"
+                                                          Stroke="{DynamicResource TextPrimaryBrush}"
+                                                          StrokeThickness="1.5"
+                                                          StrokeStartLineCap="Round"
+                                                          StrokeEndLineCap="Round"
+                                                          StrokeLineJoin="Round" />
+                                                </Viewbox>
+                                            </MenuItem.Icon>
+                                        </MenuItem>
+                                        <MenuItem x:Name="RotateLeftMenuItem"
+                                                  Header="{x:Static strings:AppStrings.RotateLeft}"
+                                                  ToolTip="{x:Static strings:AppStrings.RotateLeftToolTip}"
+                                                  Click="OnRotateLeftClick">
+                                            <MenuItem.Icon>
+                                                <Viewbox Width="16" Height="16">
+                                                    <Path Width="16" Height="16"
+                                                          Data="M2.34,10 A6,6 0 1 0 3.75,3.76 L0.67,6.67 M0.67,2.67 L0.67,6.67 L4.67,6.67"
+                                                          Fill="Transparent"
+                                                          Stroke="{DynamicResource TextPrimaryBrush}"
+                                                          StrokeThickness="1.5"
+                                                          StrokeStartLineCap="Round"
+                                                          StrokeEndLineCap="Round"
+                                                          StrokeLineJoin="Round" />
+                                                </Viewbox>
+                                            </MenuItem.Icon>
+                                        </MenuItem>
+                                        <Separator />
+                                        <MenuItem x:Name="FlipVerticalMenuItem"
+                                                  Header="{x:Static strings:AppStrings.FlipVertical}"
+                                                  ToolTip="{x:Static strings:AppStrings.FlipVerticalToolTip}"
+                                                  Click="OnFlipVerticalClick">
+                                            <MenuItem.Icon>
+                                                <Viewbox Width="16" Height="16">
+                                                    <Path Width="16" Height="16"
+                                                          Data="M2.5,7 L8,3 L13.5,7 Z M2.5,9 L8,13 L13.5,9 Z M0.75,8 L15.25,8"
+                                                          Fill="Transparent"
+                                                          Stroke="{DynamicResource TextPrimaryBrush}"
+                                                          StrokeThickness="1.5"
+                                                          StrokeStartLineCap="Round"
+                                                          StrokeEndLineCap="Round"
+                                                          StrokeLineJoin="Round" />
+                                                </Viewbox>
+                                            </MenuItem.Icon>
+                                        </MenuItem>
+                                        <MenuItem x:Name="FlipHorizontalMenuItem"
+                                                  Header="{x:Static strings:AppStrings.FlipHorizontal}"
+                                                  ToolTip="{x:Static strings:AppStrings.FlipHorizontalToolTip}"
+                                                  Click="OnFlipHorizontalClick">
+                                            <MenuItem.Icon>
+                                                <Viewbox Width="16" Height="16">
+                                                    <Path Width="16" Height="16"
+                                                          Data="M7,2.5 L3,8 L7,13.5 Z M9,2.5 L13,8 L9,13.5 Z M8,0.75 L8,15.25"
+                                                          Fill="Transparent"
+                                                          Stroke="{DynamicResource TextPrimaryBrush}"
+                                                          StrokeThickness="1.5"
+                                                          StrokeStartLineCap="Round"
+                                                          StrokeEndLineCap="Round"
+                                                          StrokeLineJoin="Round" />
+                                                </Viewbox>
+                                            </MenuItem.Icon>
+                                        </MenuItem>
+                                        <Separator />
+                                        <MenuItem x:Name="ResizeMenuItem"
+                                                  Header="{x:Static strings:AppStrings.ActionResize}"
+                                                  ToolTip="{x:Static strings:AppStrings.ResizeToolTip}"
+                                                  Click="OnResizeClick">
+                                            <MenuItem.Icon>
+                                                <Viewbox Width="16" Height="16">
+                                                    <Path Width="16" Height="16"
+                                                          Data="M2,10 L2,14 L6,14 M14,6 L14,2 L10,2 M2,14 L14,2"
+                                                          Fill="Transparent"
+                                                          Stroke="{DynamicResource TextPrimaryBrush}"
+                                                          StrokeThickness="1.5"
+                                                          StrokeStartLineCap="Round"
+                                                          StrokeEndLineCap="Round"
+                                                          StrokeLineJoin="Round" />
+                                                </Viewbox>
+                                            </MenuItem.Icon>
+                                        </MenuItem>
+                                    </ContextMenu>
+                                </Button.ContextMenu>
                                 <Viewbox Width="16" Height="16">
                                     <Path Width="16" Height="16"
                                           Data="M13.66,10 A6,6 0 1 1 12.25,3.76 L15.33,6.67 M15.33,2.67 L15.33,6.67 L11.33,6.67"
-                                          Fill="Transparent"
-                                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                                          StrokeThickness="1.5"
-                                          StrokeStartLineCap="Round"
-                                          StrokeEndLineCap="Round"
-                                          StrokeLineJoin="Round" />
-                                </Viewbox>
-                            </Button>
-                            <Button x:Name="RotateLeftButton" Style="{StaticResource EditorActionButtonStyle}" Click="OnRotateLeftClick"
-                                    ToolTip="{x:Static strings:AppStrings.RotateLeftToolTip}" AutomationProperties.Name="{x:Static strings:AppStrings.RotateLeft}">
-                                <Viewbox Width="16" Height="16">
-                                    <Path Width="16" Height="16"
-                                          Data="M2.34,10 A6,6 0 1 0 3.75,3.76 L0.67,6.67 M0.67,2.67 L0.67,6.67 L4.67,6.67"
-                                          Fill="Transparent"
-                                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                                          StrokeThickness="1.5"
-                                          StrokeStartLineCap="Round"
-                                          StrokeEndLineCap="Round"
-                                          StrokeLineJoin="Round" />
-                                </Viewbox>
-                            </Button>
-                            <Button x:Name="FlipVerticalButton" Style="{StaticResource EditorActionButtonStyle}" Click="OnFlipVerticalClick"
-                                    ToolTip="{x:Static strings:AppStrings.FlipVerticalToolTip}" AutomationProperties.Name="{x:Static strings:AppStrings.FlipVertical}">
-                                <Viewbox Width="16" Height="16">
-                                    <Path Width="16" Height="16"
-                                          Data="M2.5,7 L8,3 L13.5,7 Z M2.5,9 L8,13 L13.5,9 Z M0.75,8 L15.25,8"
-                                          Fill="Transparent"
-                                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                                          StrokeThickness="1.5"
-                                          StrokeStartLineCap="Round"
-                                          StrokeEndLineCap="Round"
-                                          StrokeLineJoin="Round" />
-                                </Viewbox>
-                            </Button>
-                            <Button x:Name="FlipHorizontalButton" Style="{StaticResource EditorActionButtonStyle}" Click="OnFlipHorizontalClick"
-                                    ToolTip="{x:Static strings:AppStrings.FlipHorizontalToolTip}" AutomationProperties.Name="{x:Static strings:AppStrings.FlipHorizontal}">
-                                <Viewbox Width="16" Height="16">
-                                    <Path Width="16" Height="16"
-                                          Data="M7,2.5 L3,8 L7,13.5 Z M9,2.5 L13,8 L9,13.5 Z M8,0.75 L8,15.25"
                                           Fill="Transparent"
                                           Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
                                           StrokeThickness="1.5"
@@ -358,28 +440,15 @@
                                           StrokeLineJoin="Round" />
                                 </Viewbox>
                             </Button>
-                            <Button x:Name="FitButton" Style="{StaticResource EditorActionButtonStyle}" Click="OnFitClick"
-                                    ToolTip="{x:Static strings:AppStrings.FitWindowToolTip}" AutomationProperties.Name="{x:Static strings:AppStrings.ActionFitWindow}">
-                                <Viewbox Width="16" Height="16">
-                                    <Path Width="16" Height="16"
-                                          Data="M2,6 L2,2 L6,2 M10,2 L14,2 L14,6 M14,10 L14,14 L10,14 M6,14 L2,14 L2,10"
-                                          Fill="Transparent"
-                                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                                          StrokeThickness="1.5"
-                                          StrokeStartLineCap="Round"
-                                          StrokeEndLineCap="Round"
-                                          StrokeLineJoin="Round" />
-                                </Viewbox>
-                            </Button>
                         </StackPanel>
                     </Border>
 
                     <Border Style="{StaticResource EditorToolGroupStyle}">
                         <StackPanel Orientation="Horizontal">
                             <Button x:Name="OpenImageButton"
-                                    Style="{StaticResource EditorActionButtonStyle}"
+                                    Style="{StaticResource EditorDropdownButtonStyle}"
                                     Margin="1,0"
-                                    Click="OnOpenImageClick"
+                                    Click="OnDropdownMenuButtonClick"
                                     ToolTip="{x:Static strings:AppStrings.OpenImageToolTip}"
                                     AutomationProperties.Name="{x:Static strings:AppStrings.ActionOpenImage}">
                                 <Button.ContextMenu>
@@ -435,6 +504,111 @@
                                           StrokeLineJoin="Round" />
                                 </Viewbox>
                             </Button>
+                            <Button x:Name="MoreActionsMenuButton"
+                                    Style="{StaticResource EditorActionButtonStyle}"
+                                    Margin="1,0"
+                                    Click="OnDropdownMenuButtonClick"
+                                    ToolTip="{x:Static strings:AppStrings.MoreToolsToolTip}"
+                                    AutomationProperties.Name="{x:Static strings:AppStrings.ActionMoreTools}">
+                                <Button.ContextMenu>
+                                    <ContextMenu Placement="Bottom">
+                                        <MenuItem x:Name="OcrMenuItem"
+                                                  Header="{x:Static strings:AppStrings.ActionOcr}"
+                                                  ToolTip="{x:Static strings:AppStrings.OcrToolTip}"
+                                                  Click="OnOcrClick">
+                                            <MenuItem.Icon>
+                                                <Viewbox Width="16" Height="16">
+                                                    <Path Width="16" Height="16"
+                                                          Data="M2,5 L2,2 L5,2 M11,2 L14,2 L14,5 M14,11 L14,14 L11,14 M5,14 L2,14 L2,11 M5,6 L11,6 M8,6 L8,11"
+                                                          Fill="Transparent"
+                                                          Stroke="{DynamicResource TextPrimaryBrush}"
+                                                          StrokeThickness="1.5"
+                                                          StrokeStartLineCap="Round"
+                                                          StrokeEndLineCap="Round"
+                                                          StrokeLineJoin="Round" />
+                                                </Viewbox>
+                                            </MenuItem.Icon>
+                                        </MenuItem>
+                                        <MenuItem x:Name="PinToScreenMenuItem"
+                                                  Header="{x:Static strings:AppStrings.ActionPin}"
+                                                  ToolTip="{x:Static strings:AppStrings.PinToScreenToolTip}"
+                                                  Click="OnPinToScreenClick">
+                                            <MenuItem.Icon>
+                                                <Viewbox Width="16" Height="16">
+                                                    <Path Width="16" Height="16"
+                                                          Data="M5,2 L11,2 L10,7 L12.5,9.5 L3.5,9.5 L6,7 Z M8,9.5 L8,14.5"
+                                                          Fill="Transparent"
+                                                          Stroke="{DynamicResource TextPrimaryBrush}"
+                                                          StrokeThickness="1.5"
+                                                          StrokeStartLineCap="Round"
+                                                          StrokeEndLineCap="Round"
+                                                          StrokeLineJoin="Round" />
+                                                </Viewbox>
+                                            </MenuItem.Icon>
+                                        </MenuItem>
+                                        <Separator />
+                                        <MenuItem x:Name="FitWindowMenuItem"
+                                                  Header="{x:Static strings:AppStrings.ActionFitWindow}"
+                                                  InputGestureText="Ctrl+0"
+                                                  ToolTip="{x:Static strings:AppStrings.FitWindowToolTip}"
+                                                  Click="OnFitClick">
+                                            <MenuItem.Icon>
+                                                <Viewbox Width="16" Height="16">
+                                                    <Path Width="16" Height="16"
+                                                          Data="M2,6 L2,2 L6,2 M10,2 L14,2 L14,6 M14,10 L14,14 L10,14 M6,14 L2,14 L2,10"
+                                                          Fill="Transparent"
+                                                          Stroke="{DynamicResource TextPrimaryBrush}"
+                                                          StrokeThickness="1.5"
+                                                          StrokeStartLineCap="Round"
+                                                          StrokeEndLineCap="Round"
+                                                          StrokeLineJoin="Round" />
+                                                </Viewbox>
+                                            </MenuItem.Icon>
+                                        </MenuItem>
+                                    </ContextMenu>
+                                </Button.ContextMenu>
+                                <Viewbox Width="16" Height="16">
+                                    <Canvas Width="16" Height="16">
+                                        <Ellipse Canvas.Left="2" Canvas.Top="6.5" Width="3" Height="3"
+                                                 Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                        <Ellipse Canvas.Left="6.5" Canvas.Top="6.5" Width="3" Height="3"
+                                                 Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                        <Ellipse Canvas.Left="11" Canvas.Top="6.5" Width="3" Height="3"
+                                                 Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                    </Canvas>
+                                </Viewbox>
+                            </Button>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource EditorToolGroupStyle}">
+                        <StackPanel Orientation="Horizontal">
+                            <ComboBox x:Name="FontCombo"
+                                      Width="136"
+                                      MaxDropDownHeight="320"
+                                      SelectionChanged="OnFontFamilyChanged"
+                                      DisplayMemberPath="DisplayName"
+                                      ToolTip="{x:Static strings:AppStrings.ToolFontFamilyToolTip}"
+                                      AutomationProperties.Name="{x:Static strings:AppStrings.ToolFontFamily}">
+                                <ComboBox.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <VirtualizingStackPanel />
+                                    </ItemsPanelTemplate>
+                                </ComboBox.ItemsPanel>
+                            </ComboBox>
+                            <ToggleButton x:Name="BoldToggle"
+                                          Margin="6,0,0,0"
+                                          Width="30"
+                                          Height="30"
+                                          Click="OnBoldToggleClick"
+                                          ToolTip="{x:Static strings:AppStrings.ToolFontBoldToolTip}"
+                                          AutomationProperties.Name="{x:Static strings:AppStrings.ToolFontBold}">
+                                <TextBlock Text="B"
+                                           FontWeight="Bold"
+                                           FontSize="14"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center" />
+                            </ToggleButton>
                         </StackPanel>
                     </Border>
                 </WrapPanel>

@@ -15,7 +15,8 @@ public sealed record RecordingTarget(
     uint ProcessId,
     string DisplayName,
     PixelRect Bounds,
-    MonitorInfo Monitor)
+    MonitorInfo Monitor,
+    PixelRect? CropRegion = null)
 {
     public bool IsWindow => Kind == RecordingTargetKind.Window;
 }

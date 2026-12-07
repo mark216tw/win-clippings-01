@@ -178,7 +178,6 @@ public class AppSettingsTests
         Assert.Equal(4, (int)AnnotationTool.Pen);
         Assert.Equal(5, (int)AnnotationTool.Highlighter);
         Assert.Equal(6, (int)AnnotationTool.Text);
-        Assert.Equal(7, (int)AnnotationTool.Mosaic);
         Assert.Equal(8, (int)AnnotationTool.Number);
         Assert.Equal(9, (int)AnnotationTool.Crop);
         Assert.Equal(10, (int)AnnotationTool.Pan);
