@@ -20,6 +20,7 @@ namespace Clippings.App.Views;
 public partial class AnnotationToolbarWindow : Window
 {
     private static readonly string[] BackdropNames = ["透明", "白板", "黑板"];
+    private static readonly int[] StrokeWidths = [2, 3, 4, 5, 6, 7, 8, 12];
 
     private const double SnapThresholdDip = 16;
     private const double HandleThickness = 12;
@@ -54,11 +55,10 @@ public partial class AnnotationToolbarWindow : Window
         {
             InitializeComponent();
 
-            StrokeCombo.Items.Add(2);
-            StrokeCombo.Items.Add(4);
-            StrokeCombo.Items.Add(6);
-            StrokeCombo.Items.Add(8);
-            StrokeCombo.Items.Add(12);
+            foreach (var width in StrokeWidths)
+            {
+                StrokeCombo.Items.Add(width);
+            }
 
             _autoHideTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(_service.AutoHideSeconds) };
             _autoHideTimer.Tick += OnAutoHideTick;
@@ -179,11 +179,7 @@ public partial class AnnotationToolbarWindow : Window
                 swatch.IsChecked = string.Equals(swatch.Tag as string, hex, StringComparison.OrdinalIgnoreCase);
             }
 
-            StrokeCombo.SelectedItem = _service.StrokeWidth >= 11f ? 12
-                : _service.StrokeWidth >= 7f ? 8
-                : _service.StrokeWidth >= 5f ? 6
-                : _service.StrokeWidth >= 3f ? 4
-                : 2;
+            StrokeCombo.SelectedItem = StrokeWidths.MinBy(w => MathF.Abs(w - _service.StrokeWidth));
 
             var backdropIndex = Math.Clamp((int)_service.Backdrop, 0, BackdropNames.Length - 1);
             BackdropButton.Content = BackdropNames[backdropIndex];

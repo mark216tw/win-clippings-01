@@ -120,6 +120,64 @@ public static class AnnotationRenderer
         return SKRect.Create(left, top, MathF.Abs(end.X - start.X), MathF.Abs(end.Y - start.Y));
     }
 
+    public static SKRect MeasureTextBounds(Annotation annotation, SKTypeface typeface)
+    {
+        ArgumentNullException.ThrowIfNull(annotation);
+        ArgumentNullException.ThrowIfNull(typeface);
+
+        if (annotation.Points.Count == 0)
+        {
+            return SKRect.Empty;
+        }
+
+        var origin = annotation.Points[0];
+        var fontSize = MathF.Max(1f, annotation.FontSize);
+        var lineHeight = fontSize * 1.3f;
+        var normalizedText = (annotation.Text ?? string.Empty)
+            .Replace("\r\n", "\n", StringComparison.Ordinal)
+            .Replace('\r', '\n');
+        var lines = normalizedText.Split('\n');
+
+        using var font = new SKFont(typeface, fontSize, 1f, 0f);
+        var maxWidth = fontSize;
+        foreach (var line in lines)
+        {
+            var width = font.MeasureText(line);
+            if (width > maxWidth)
+            {
+                maxWidth = width;
+            }
+        }
+
+        var totalHeight = MathF.Max(lineHeight, lineHeight * lines.Length);
+        return SKRect.Create(origin.X, origin.Y, maxWidth, totalHeight);
+    }
+
+    public static SKRect GetAnnotationBounds(Annotation annotation, SKTypeface typeface)
+    {
+        ArgumentNullException.ThrowIfNull(annotation);
+        ArgumentNullException.ThrowIfNull(typeface);
+
+        if (annotation.Points.Count == 0)
+        {
+            return SKRect.Empty;
+        }
+
+        return annotation.Tool switch
+        {
+            AnnotationTool.Text => MeasureTextBounds(annotation, typeface),
+            AnnotationTool.Number => CreateNumberBounds(annotation),
+            _ => GetRect(annotation),
+        };
+    }
+
+    private static SKRect CreateNumberBounds(Annotation annotation)
+    {
+        var center = annotation.Points[0];
+        var radius = AnnotationManipulator.GetNumberRadius(annotation.FontSize);
+        return SKRect.Create(center.X - radius, center.Y - radius, radius * 2f, radius * 2f);
+    }
+
     public static SKColor ToSKColor(uint argb) => new(
         (byte)((argb >> 16) & 0xFF),
         (byte)((argb >> 8) & 0xFF),

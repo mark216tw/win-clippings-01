@@ -1,3 +1,32 @@
+# Clippings 剪貼簿 1.35.2
+
+## 註解調整更直覺
+
+- 繪製文字、直線、箭頭、矩形、橢圓、馬賽克與編號後會保持選取，可直接拖曳移動、調整大小或修改樣式。
+- 直線與箭頭可拖曳端點，按住 `Shift` 以 15° 為單位吸附角度；矩形、橢圓與馬賽克提供八點縮放，文字與編號可四角等比縮放。
+- 點擊圖案外部解除選取後，可再點擊已繪製的圖案重新選取；懸停時游標會提示可移動。
+- 支援 `Delete`／`Backspace` 刪除、方向鍵微調位置、`Enter`／`Esc` 結束選取，雙擊文字可重新編輯。
+- 已儲存的頁籤改為顯示實際檔名，滑鼠懸停可查看完整名稱。
+
+## 工具列更精簡
+
+- 線寬新增 3 px、5 px、7 px 選項，預設維持 4 px。
+- 移除編輯器與螢幕標註工具列的「線寬」文字標題，保留無障礙名稱。
+
+## 下載
+
+- `win-x64`：適用 Intel 或 AMD 64 位元 Windows 電腦。
+- `win-arm64`：適用 ARM64 Windows 電腦。
+
+僅提供 framework-dependent ZIP，請解壓縮後使用。需安裝 [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0)；解壓縮後執行 `Clippings.App.New.exe`。
+
+## SHA-256
+
+- `Clippings-1.35.2-win-x64-framework-dependent.zip`：`E6FD80FFDB187B7DA68372486234F249B72F0EB488B68F19B5BBDFD984729EFE`
+- `Clippings-1.35.2-win-arm64-framework-dependent.zip`：`4FA5E5F4D9427680621B2CBAF4EFD600306BAEB806597374759968D5D75A6F97`
+
+---
+
 # Clippings 剪貼簿 1.34.4
 
 ## 編輯器顯示更清晰

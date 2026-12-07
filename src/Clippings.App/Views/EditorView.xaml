@@ -262,10 +262,8 @@
                                 </Popup>
                             </Grid>
 
-                            <TextBlock x:Name="StrokeWidthLabel" Text="線寬" Style="{StaticResource CaptionStyle}"
-                                       Foreground="{DynamicResource TextPrimaryBrush}" Margin="6,0,4,0" VerticalAlignment="Center" />
-                            <ComboBox x:Name="StrokeCombo" Width="64" SelectionChanged="OnStrokeChanged" ToolTip="線條粗細"
-                                      AutomationProperties.LabeledBy="{Binding ElementName=StrokeWidthLabel}">
+                            <ComboBox x:Name="StrokeCombo" Width="64" Margin="6,0,0,0" SelectionChanged="OnStrokeChanged" ToolTip="線條粗細"
+                                      AutomationProperties.Name="線寬">
                                 <ComboBox.ItemTemplate>
                                     <DataTemplate>
                                         <TextBlock Text="{Binding StringFormat={}{0} px}" />
@@ -461,7 +459,7 @@
                                  MouseUp="OnCanvasMouseUp"
                                  LostMouseCapture="OnCanvasLostMouseCapture"
                                  Cursor="Cross" />
-                <Canvas x:Name="TextOverlay" IsHitTestVisible="False" Background="Transparent" />
+                <Canvas x:Name="TextOverlay" IsHitTestVisible="False" Background="Transparent" MouseDown="OnTextOverlayMouseDown" />
                 <Canvas x:Name="CropOverlay" Visibility="Collapsed">
                     <Rectangle x:Name="CropSelectionBorder"
                                Stroke="{DynamicResource AccentBrush}"

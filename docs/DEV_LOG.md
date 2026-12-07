@@ -4,6 +4,88 @@
 
 ---
 
+## 2026-12-07 - 線寬選項新增 3／5／7 px 並移除「線寬」標題（v1.35.2）
+
+### 目標
+
+1. 線寬下拉選單增加 `3 px`、`5 px`、`7 px` 選項。
+2. 移除工具列中的「線寬」文字標題以精簡版面。
+
+### 變更
+
+- `App/Views/EditorView.xaml`、`App/Views/EditorView.xaml.cs`：
+  - 移除 `StrokeWidthLabel`（「線寬」文字），改以 `AutomationProperties.Name="線寬"` 保留無障礙名稱並調整 `StrokeCombo` 左邊距。
+  - 線寬選項新增 `3`、`5`、`7` px，並維持預設值 `4 px`。
+- `App/Views/AnnotationToolbarWindow.xaml`、`App/Views/AnnotationToolbarWindow.xaml.cs`：
+  - 同步移除螢幕標註工具列的 `StrokeWidthLabel`（「線寬」文字），改用 `AutomationProperties.Name="線寬"`。
+  - 線寬選項新增 `3`、`5`、`7` px，並更新 `SyncFromService` 選取最接近的線寬項目。
+- `Directory.Build.props`：版本更新為 1.35.2。
+
+### 問題與解法
+
+- 無。
+
+### 待辦
+
+- 無。
+
+---
+
+## 2026-12-07 - 支援解除選取後再次點選註解圖案進入選取模式（v1.35.1）
+
+### 目標
+
+在點擊圖案外部解除選取後，允許再次點擊畫布上已繪製的可調整註解圖案（直線、箭頭、矩形、橢圓、馬賽克、文字、編號）重新進入選取模式進行移動、縮放或樣式修改。
+
+### 變更
+
+- `App/Views/EditorView.xaml.cs`：
+  - 新增 `HitTestSelectableAnnotation`、`CanSelectExistingAnnotation` 與 `SelectAndBeginDrag`，於平移與可調整註解工具下點擊已繪製圖案（矩形／橢圓命中外框，不影響於中空區域內繪製新圖案；直線／箭頭命中線段；文字／編號／馬賽克命中區域）即可重新選取並直接拖曳或調整控制點。
+  - 點選外部解除文字選取時僅取消選取，不再立即彈出新文字輸入框；點擊另一圖案時直接切換選取。
+  - 懸停於可選取圖案時游標切換為移動提示，且僅點擊未位移時不產生多餘復原快照。
+- `Directory.Build.props`：版本更新為 1.35.1。
+
+### 問題與解法
+
+- 無。
+
+### 待辦
+
+- 實機確認中空矩形內部繪製新圖案與點擊邊框重新選取的操作手感。
+
+---
+
+## 2026-12-07 - 已儲存頁籤顯示檔名與註解繪製後即時調整（v1.35.0）
+
+### 目標
+
+1. 已儲存的擷圖工作區頁籤名稱改為顯示實際儲存的檔案名稱。
+2. 文字、直線、箭頭、矩形、橢圓（含馬賽克與編號）等註解工具在畫下一個圖案之前，畫上去之後仍可拖曳調整大小、長度、位置與樣式。
+
+### 變更
+
+- `App/Views/CaptureWorkspacePage.xaml.cs`、`App/Services/CaptureCoordinator.cs`、`App/Views/WorkspaceTabStrip.xaml`：
+  - 另存新檔或擷取自動／即時存檔完成後，將頁籤 `Title` 更新為檔案名稱（`Path.GetFileName`）並標記已儲存狀態；頁籤標題加上 `ToolTip` 以便長檔名懸停檢視完整名稱。
+- `Core/Editing/AnnotationHandle.cs`、`Core/Editing/AnnotationManipulator.cs`、`App/Helpers/AnnotationRenderer.cs`：
+  - 新增 `AnnotationHandle` 與 `AnnotationManipulator`，提供邊界內平移、直線／箭頭端點調整（支援 Shift 15° 角度吸附）、矩形／橢圓／馬賽克八點縮放與文字／編號四角等比縮放幾何計算。
+  - `AnnotationRenderer` 新增 `MeasureTextBounds` 與 `GetAnnotationBounds`，供編輯器繪製選取框與命中測試。
+- `App/Views/EditorView.xaml`、`App/Views/EditorView.xaml.cs`：
+  - 繪製直線、箭頭、矩形、橢圓、馬賽克、文字、編號完成後維持選取狀態並繪製控制點；點選控制點可調整長度、大小或移動位置，變更顏色或線寬會即時套用至目前選取項目。
+  - 文字工具點擊畫布空白處或按 Enter 確認輸入後立即進入可調整狀態，支援四角拖曳縮放字體、拖曳移動及雙擊重新編輯文字內容。
+  - 支援 `Delete`／`Backspace` 刪除、方向鍵（加 Shift 為 10px）微調位置、`Enter`／`Esc` 結束選取，點擊外部即解除選取並開始繪製下一個圖案。
+- `tests/Clippings.Core.Tests/AnnotationManipulatorTests.cs`：新增註解調整幾何與邊界限制單元測試。
+- `Directory.Build.props`：版本更新為 1.35.0。
+
+### 問題與解法
+
+- 文字輸入期間 `TextOverlay` 設為 `IsHitTestVisible="True"` 會攔截畫布點擊事件 → 在 `TextOverlay` 加上 `MouseDown` 處理，點擊文字框外即確認輸入並進入可調整狀態；若文字為空且點擊影像內則直接於新位置開啟輸入框。
+
+### 待辦
+
+- 實機操作確認各工具在不同縮放倍率（含 1:1 實際像素）與高 DPI 下的控制點對齊與拖曳手感。
+
+---
+
 ## 2026-11-24 - 修正編輯器顯示圖片模糊（v1.34.4）
 
 ### 目標

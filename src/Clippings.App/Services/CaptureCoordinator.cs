@@ -414,18 +414,27 @@ public sealed class CaptureCoordinator
             var createdAt = DateTimeOffset.Now;
             var png = await Task.Run(() => ImageCodec.Encode(image, ImageFormat.Png));
 
+            string? savedPath = null;
             if (action == OverlayAction.Save)
             {
-                await SaveAsAsync(image);
+                savedPath = await SaveAsAsync(image);
             }
             else if (settings.SaveAutomatically && action != OverlayAction.Edit)
             {
-                await SaveToDirectoryAsync(image, png, createdAt);
+                savedPath = await SaveToDirectoryAsync(image, png, createdAt);
             }
 
-            var result = await _workspace.AddTabAsync(png, image.Width, image.Height);
+            var savedTitle = !string.IsNullOrWhiteSpace(savedPath)
+                ? Path.GetFileName(savedPath)
+                : null;
+            var result = await _workspace.AddTabAsync(png, image.Width, image.Height, savedTitle);
             if (result.Tab is { } tab)
             {
+                if (!string.IsNullOrWhiteSpace(savedPath))
+                {
+                    tab.IsSaved = true;
+                }
+
                 var showWindow = source != CaptureInvocationSource.CommandLine;
                 if (showWindow)
                 {
@@ -455,7 +464,7 @@ public sealed class CaptureCoordinator
         return ClipboardHelper.TrySetImage(source);
     }
 
-    private async Task SaveToDirectoryAsync(SKBitmap image, byte[] historyPng, DateTimeOffset createdAt)
+    private async Task<string?> SaveToDirectoryAsync(SKBitmap image, byte[] historyPng, DateTimeOffset createdAt)
     {
         try
         {
@@ -471,15 +480,17 @@ public sealed class CaptureCoordinator
             Directory.CreateDirectory(directory);
             var path = Path.Combine(directory, PathUtil.BuildImageFileName(createdAt, HashUtil.Sha256Hex(bytes), extension));
             await File.WriteAllBytesAsync(path, bytes);
+            return path;
         }
         catch (Exception exception)
         {
             _logger.LogWarning(exception, "自動儲存圖檔失敗。");
             _notifications.Show(AppStrings.AutoSaveFailed, isError: true);
+            return null;
         }
     }
 
-    private async Task SaveAsAsync(SKBitmap image)
+    private async Task<string?> SaveAsAsync(SKBitmap image)
     {
         var settings = _state.Settings;
         var defaultJpeg = settings.DefaultFormat == ImageFormat.Jpeg;
@@ -498,7 +509,7 @@ public sealed class CaptureCoordinator
 
         if (dialog.ShowDialog() != true)
         {
-            return;
+            return null;
         }
 
         try
@@ -508,11 +519,13 @@ public sealed class CaptureCoordinator
                 : ImageFormat.Png;
             var bytes = await Task.Run(() => ImageCodec.Encode(image, format, settings.JpegQuality));
             await File.WriteAllBytesAsync(dialog.FileName, bytes);
+            return dialog.FileName;
         }
         catch (Exception exception)
         {
             _logger.LogWarning(exception, "另存圖檔失敗。");
             MessageBox.Show("儲存失敗：" + exception.Message, AppStrings.AppName, MessageBoxButton.OK, MessageBoxImage.Warning);
+            return null;
         }
     }
 

@@ -650,6 +650,12 @@ public partial class CaptureWorkspacePage : UserControl
             await File.WriteAllBytesAsync(dialog.FileName, outputBytes);
             await _workspace.DeleteTempAfterSaveAsync(tab);
             tab.MemoryImage = pngBytes;
+            var savedFileName = Path.GetFileName(dialog.FileName);
+            if (!string.IsNullOrWhiteSpace(savedFileName))
+            {
+                tab.Title = savedFileName;
+            }
+
             tab.IsSaved = version == editor.EditVersion;
             if (version == editor.EditVersion)
             {

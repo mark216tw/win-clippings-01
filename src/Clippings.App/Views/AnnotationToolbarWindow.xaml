@@ -255,10 +255,8 @@
                 </Grid>
 
                 <StackPanel x:Name="StrokeGroup" Orientation="Horizontal">
-                    <TextBlock x:Name="StrokeWidthLabel" Text="線寬" Foreground="{DynamicResource ToolbarTextBrush}"
-                               FontSize="12" Margin="8,0,4,0" VerticalAlignment="Center" />
-                    <ComboBox x:Name="StrokeCombo" Width="72" SelectionChanged="OnStrokeChanged" ToolTip="線條粗細"
-                              AutomationProperties.LabeledBy="{Binding ElementName=StrokeWidthLabel}">
+                    <ComboBox x:Name="StrokeCombo" Width="72" Margin="8,0,0,0" SelectionChanged="OnStrokeChanged" ToolTip="線條粗細"
+                              AutomationProperties.Name="線寬">
                         <ComboBox.ItemTemplate>
                             <DataTemplate>
                                 <TextBlock Text="{Binding StringFormat={}{0} px}" />

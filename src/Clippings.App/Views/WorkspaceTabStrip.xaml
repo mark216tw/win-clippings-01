@@ -53,6 +53,7 @@
                                 </Ellipse.Style>
                             </Ellipse>
                             <TextBlock Text="{Binding Title}"
+                                       ToolTip="{Binding Title}"
                                        FontSize="13"
                                        MaxWidth="160"
                                        TextTrimming="CharacterEllipsis"
