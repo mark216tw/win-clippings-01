@@ -9,67 +9,65 @@
             <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
 
-        <ScrollViewer Grid.Column="0"
-                      HorizontalScrollBarVisibility="Auto"
-                      VerticalScrollBarVisibility="Disabled"
-                      Margin="10,0,4,4">
-            <ListBox x:Name="TabList"
-                     Background="Transparent"
-                     BorderThickness="0"
-                     SelectionChanged="OnTabSelectionChanged"
-                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                     ScrollViewer.VerticalScrollBarVisibility="Disabled">
-                <ListBox.ItemContainerStyle>
-                    <Style TargetType="ListBoxItem" BasedOn="{StaticResource WorkspaceTabItemStyle}">
-                        <Setter Property="ContextMenu">
-                            <Setter.Value>
-                                <ContextMenu />
-                            </Setter.Value>
-                        </Setter>
-                        <EventSetter Event="ContextMenuOpening" Handler="OnTabContextMenuOpening" />
-                    </Style>
-                </ListBox.ItemContainerStyle>
-                <ListBox.ItemsPanel>
-                    <ItemsPanelTemplate>
-                        <StackPanel Orientation="Horizontal" />
-                    </ItemsPanelTemplate>
-                </ListBox.ItemsPanel>
-                <ListBox.ItemTemplate>
-                    <DataTemplate>
-                        <StackPanel Orientation="Horizontal">
-                            <Ellipse Width="9"
-                                     Height="9"
-                                     Margin="0,0,7,0"
-                                     VerticalAlignment="Center">
-                                <Ellipse.Style>
-                                    <Style TargetType="Ellipse">
-                                        <Setter Property="Fill" Value="{DynamicResource DangerBrush}" />
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding IsSaved}" Value="True">
-                                                <Setter Property="Fill" Value="{DynamicResource SuccessBrush}" />
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </Ellipse.Style>
-                            </Ellipse>
-                            <TextBlock Text="{Binding Title}"
-                                       ToolTip="{Binding Title}"
-                                       FontSize="13"
-                                       MaxWidth="160"
-                                       TextTrimming="CharacterEllipsis"
-                                       VerticalAlignment="Center" />
-                            <Button Content="×"
-                                    Tag="{Binding}"
-                                    Style="{StaticResource WorkspaceTabCloseButtonStyle}"
-                                    Margin="8,0,0,0"
-                                    ToolTip="{x:Static strings:AppStrings.WorkspaceCloseTab}"
-                                    AutomationProperties.Name="{x:Static strings:AppStrings.WorkspaceCloseTab}"
-                                    PreviewMouseLeftButtonDown="OnCloseTabPreviewMouseDown" />
-                        </StackPanel>
-                    </DataTemplate>
-                </ListBox.ItemTemplate>
-            </ListBox>
-        </ScrollViewer>
+        <ListBox x:Name="TabList"
+                 Grid.Column="0"
+                 Background="Transparent"
+                 BorderThickness="0"
+                 Margin="10,0,4,4"
+                 SelectionChanged="OnTabSelectionChanged"
+                 ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                 ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                 ScrollViewer.CanContentScroll="False">
+            <ListBox.ItemContainerStyle>
+                <Style TargetType="ListBoxItem" BasedOn="{StaticResource WorkspaceTabItemStyle}">
+                    <Setter Property="ContextMenu">
+                        <Setter.Value>
+                            <ContextMenu />
+                        </Setter.Value>
+                    </Setter>
+                    <EventSetter Event="ContextMenuOpening" Handler="OnTabContextMenuOpening" />
+                </Style>
+            </ListBox.ItemContainerStyle>
+            <ListBox.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal" />
+                </ItemsPanelTemplate>
+            </ListBox.ItemsPanel>
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <StackPanel Orientation="Horizontal">
+                        <Ellipse Width="9"
+                                 Height="9"
+                                 Margin="0,0,7,0"
+                                 VerticalAlignment="Center">
+                            <Ellipse.Style>
+                                <Style TargetType="Ellipse">
+                                    <Setter Property="Fill" Value="{DynamicResource DangerBrush}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsSaved}" Value="True">
+                                            <Setter Property="Fill" Value="{DynamicResource SuccessBrush}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Ellipse.Style>
+                        </Ellipse>
+                        <TextBlock Text="{Binding Title}"
+                                   ToolTip="{Binding Title}"
+                                   FontSize="13"
+                                   MaxWidth="160"
+                                   TextTrimming="CharacterEllipsis"
+                                   VerticalAlignment="Center" />
+                        <Button Content="×"
+                                Tag="{Binding}"
+                                Style="{StaticResource WorkspaceTabCloseButtonStyle}"
+                                Margin="8,0,0,0"
+                                ToolTip="{x:Static strings:AppStrings.WorkspaceCloseTab}"
+                                AutomationProperties.Name="{x:Static strings:AppStrings.WorkspaceCloseTab}"
+                                PreviewMouseLeftButtonDown="OnCloseTabPreviewMouseDown" />
+                    </StackPanel>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
 
         <Button x:Name="CloseAllButton"
                 Grid.Column="1"

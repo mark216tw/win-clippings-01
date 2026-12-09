@@ -4,6 +4,42 @@
 
 ---
 
+## 2026-12-09 - 修正擷圖頁籤卷軸跳回最左（v2.0.1）
+
+### 目標
+
+修正擷圖工作區頁籤數量較多時，將橫向卷軸移到最右側並點擊最右頁籤後，卷軸會跳回最左側的問題。
+
+### 變更
+
+- `App/Views/WorkspaceTabStrip.xaml`：移除包住 `TabList` 的外層 `ScrollViewer`，改由 `ListBox` 自身的內部 `ScrollViewer` 負責水平捲動（`HorizontalScrollBarVisibility="Auto"`、`CanContentScroll="False"`），並把原本外層的 margin 移到 `ListBox`。
+- `Directory.Build.props`：版本由 `2.0.0` 遞增為 `2.0.1`（`FileVersion` 同步為 `2.0.1.0`，`AssemblyVersion` 維持 `2.0.0.0`）。
+
+### 問題與解法
+
+- `ListBox` 預設模板本身即含一個 `ScrollViewer`，外層又包了一個 `ScrollViewer` 形成嵌套；點選頁籤觸發 `BringIntoView` 時，因內層水平捲動被設為 `Disabled`，請求冒泡到外層，外層以錯誤的座標基準計算而把捲軸拉到 offset 0。
+- 解法：不再嵌套卷軸，讓 `ListBox` 自行捲動；選取頁籤時只會在自己的可視範圍內帶入項目，不再重設捲動位置。
+
+### 待辦
+
+- 無。
+
+### 驗證與發佈
+
+- `dotnet build Clippings.sln -c Debug`：成功，0 警告 0 錯誤
+- `dotnet test Clippings.sln -c Debug --no-build`：160 項全數通過
+- `dotnet format Clippings.sln --verify-no-changes --no-restore`：通過
+- `dotnet publish`（Release、framework-dependent、關閉 ReadyToRun）：x64 與 ARM64 成功，`Clippings.App.New.exe` FileVersion 2.0.1.0
+- 同步更新 `CHANGELOG.md`、`RELEASE_NOTES.md`
+- 以 mark216tw <mark216tw@gmail.com> 建立 commit、`v2.0.1` tag 與 GitHub Release
+- Release 資產（framework-dependent、ZIP 去除 PDB）：
+  - `Clippings-2.0.1-win-x64-framework-dependent.zip`（14,231,804 bytes，SHA-256 `974A9BFE0941D4F2A50DBF6FB10E9EB30B0CC0F758BDCF4C57DC330DE5263DB1`）
+  - `Clippings-2.0.1-win-arm64-framework-dependent.zip`（13,598,091 bytes，SHA-256 `3581DEA812BA4167B9ED208B49AB8164C42B16C90C2792A71059607384E7EC69`）
+
+### 日期與版本
+
+- 2026-12-09，v2.0.1。
+
 ## 2026-12-07 - 版本升級為 2.0.0 並發佈（v2.0.0）
 
 ### 目標

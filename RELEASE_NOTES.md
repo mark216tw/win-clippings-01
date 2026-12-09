@@ -1,3 +1,24 @@
+# Clippings 剪貼簿 2.0.1
+
+## 修正
+
+- 修正擷圖頁籤數量較多時，將橫向卷軸移至最右側並點擊最右側頁籤後，卷軸會跳回最左側的問題。
+- 頁籤列改由清單自身負責水平捲動，選取頁籤時不再重設捲動位置。
+
+## 下載
+
+- `win-x64`：適用 Intel 或 AMD 64 位元 Windows 電腦。
+- `win-arm64`：適用 ARM64 Windows 電腦。
+
+僅提供 framework-dependent ZIP，請解壓縮後使用。需安裝 [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0)；解壓縮後執行 `Clippings.App.New.exe`。
+
+## SHA-256
+
+- `Clippings-2.0.1-win-x64-framework-dependent.zip`：`974A9BFE0941D4F2A50DBF6FB10E9EB30B0CC0F758BDCF4C57DC330DE5263DB1`
+- `Clippings-2.0.1-win-arm64-framework-dependent.zip`：`3581DEA812BA4167B9ED208B49AB8164C42B16C90C2792A71059607384E7EC69`
+
+---
+
 # Clippings 剪貼簿 2.0.0
 
 ## 重大更新
