@@ -4,6 +4,37 @@
 
 ---
 
+## 2026-12-10 - 支援標註物件複製／剪下／貼上／快速複製，修正繪製圖形後 Ctrl+C／Ctrl+V 變為平面圖檔（v2.0.2）
+
+### 目標
+
+修正於編輯器繪製並選取標註圖形（如矩形）後，按 `Ctrl+C` 再按 `Ctrl+V` 會將整張圖平面化並開成新頁籤、導致圖形無法再選取與調整的問題；讓選取中的標註物件支援物件層級複製、剪下、貼上與快速複製。
+
+### 變更
+
+- `Platform/Interop/NativeMethods.cs`、`App/Helpers/ClipboardHelper.cs`：新增 `GetClipboardSequenceNumber` 封裝，用於判斷系統剪貼簿是否在複製標註後被其他影像更新。
+- `Core/Editing/AnnotationManipulator.cs`：新增 `OffsetForPaste`，支援貼上偏移並自動夾在目標畫布範圍內（含跨頁籤貼上至較小畫布時對齊原點）。
+- `App/Views/EditorView.Selection.cs`、`App/Views/EditorView.Input.cs`、`App/Views/EditorView.xaml.cs`：
+  - 有選取標註時，`Ctrl+C` 複製該標註、`Ctrl+X` 剪下該標註、`Ctrl+D` 直接複製貼上；`Ctrl+V` 會在目前畫布貼上可編輯的新標註（支援跨頁籤與連續貼上遞增偏移，編號工具自動遞增編號），貼上後自動選取並寫入復原堆疊。
+  - 無選取標註時，`Ctrl+C` 維持複製整張合成圖到系統剪貼簿；`Ctrl+Shift+C` 或工具列「複製」按鈕一律複製合成圖並清除內部標註剪貼簿。
+  - 若外部程式更新了系統剪貼簿（序號變動），`Ctrl+V` 自動改為從系統剪貼簿開新頁籤。
+- `App/Views/CaptureWorkspacePage.xaml.cs`：調整 `HandleEditorKey` 順序，先交由 `EditorView` 處理 `Ctrl+V`，未處理時才從系統剪貼簿開啟新頁籤。
+- `Tests/AnnotationManipulatorTests.cs`：新增 `OffsetForPaste` 單元測試。
+- `Directory.Build.props`：版本由 `2.0.1` 遞增為 `2.0.2`（`FileVersion` 同步為 `2.0.2.0`，`AssemblyVersion` 維持 `2.0.0.0`）。
+
+### 問題與解法
+
+- 原先 `EditorView` 的 `Ctrl+C` 無條件將整張圖（含標註）平面化輸出到系統剪貼簿，而 `CaptureWorkspacePage.HandleEditorKey` 又先攔截 `Ctrl+V` 並呼叫 `OpenImageFromClipboardAsync()` 開啟新頁籤，造成使用者看起來像圖形被壓平且無法再選取。
+- 解法：以選取狀態分流 `Ctrl+C`／`Ctrl+V`，並以 Win32 `GetClipboardSequenceNumber()` 判斷系統剪貼簿是否更新，兼顧物件複製貼上與既有圖片剪貼簿開新頁籤流程。
+
+### 待辦
+
+- 無。
+
+### 日期與版本
+
+- 2026-12-10，v2.0.2。
+
 ## 2026-12-09 - 修正擷圖頁籤卷軸跳回最左（v2.0.1）
 
 ### 目標

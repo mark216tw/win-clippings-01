@@ -390,6 +390,9 @@ public static class NativeMethods
     [DllImport("kernel32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     public static extern bool SetProcessWorkingSetSize(IntPtr process, IntPtr minimumWorkingSetSize, IntPtr maximumWorkingSetSize);
+
+    [DllImport("user32.dll")]
+    public static extern uint GetClipboardSequenceNumber();
 }
 
 

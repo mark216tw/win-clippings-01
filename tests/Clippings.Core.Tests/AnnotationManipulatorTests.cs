@@ -176,4 +176,45 @@ public class AnnotationManipulatorTests
         Assert.Equal(100f - radius + expectedRadius, resized.Points[0].X, precision: 2);
         Assert.Equal(100f - radius + expectedRadius, resized.Points[0].Y, precision: 2);
     }
+
+    [Fact]
+    public void OffsetForPaste_OffsetsWithinBoundsAndReturnsDistinctInstance()
+    {
+        var rect = new Annotation
+        {
+            Tool = AnnotationTool.Rectangle,
+            Points = [new Vector2(20, 30), new Vector2(120, 90)],
+        };
+
+        var pasted = AnnotationManipulator.OffsetForPaste(
+            rect,
+            dx: 16f,
+            dy: 16f,
+            boundsWidth: 400f,
+            boundsHeight: 300f);
+
+        Assert.NotSame(rect, pasted);
+        Assert.Equal(new Vector2(36, 46), pasted.Points[0]);
+        Assert.Equal(new Vector2(136, 106), pasted.Points[1]);
+    }
+
+    [Fact]
+    public void OffsetForPaste_ClampsOversizedShapeIntoSmallerCanvas()
+    {
+        var rect = new Annotation
+        {
+            Tool = AnnotationTool.Rectangle,
+            Points = [new Vector2(300, 250), new Vector2(600, 500)],
+        };
+
+        var pasted = AnnotationManipulator.OffsetForPaste(
+            rect,
+            dx: 16f,
+            dy: 16f,
+            boundsWidth: 200f,
+            boundsHeight: 150f);
+
+        Assert.Equal(new Vector2(0, 0), pasted.Points[0]);
+        Assert.Equal(new Vector2(300, 250), pasted.Points[1]);
+    }
 }

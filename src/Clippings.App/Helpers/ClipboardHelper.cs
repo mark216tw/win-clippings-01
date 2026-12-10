@@ -2,6 +2,7 @@ using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using Clippings.Platform.Interop;
 
 namespace Clippings.App.Helpers;
 
@@ -9,6 +10,8 @@ public static class ClipboardHelper
 {
     private const int RetryCount = 5;
     private const string PngFormat = "PNG";
+
+    public static uint GetSequenceNumber() => NativeMethods.GetClipboardSequenceNumber();
 
     public static bool TryGetImage(out BitmapSource? source)
     {

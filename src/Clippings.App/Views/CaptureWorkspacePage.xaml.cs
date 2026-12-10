@@ -176,6 +176,11 @@ public partial class CaptureWorkspacePage : UserControl
 
     public bool HandleEditorKey(KeyEventArgs e)
     {
+        if (_editor?.HandleEditorKey(e) == true)
+        {
+            return true;
+        }
+
         if (Keyboard.Modifiers == ModifierKeys.Control &&
             e.Key == Key.V &&
             e.OriginalSource is not TextBox)
@@ -185,7 +190,7 @@ public partial class CaptureWorkspacePage : UserControl
             return true;
         }
 
-        return _editor?.HandleEditorKey(e) == true;
+        return false;
     }
 
     public bool HandleEditorKeyUp(KeyEventArgs e) => _editor?.HandleEditorKeyUp(e) == true;

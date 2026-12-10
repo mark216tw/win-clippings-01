@@ -885,7 +885,11 @@ public partial class EditorView : UserControl
                 }
 
                 var source = await Task.Run(() => BitmapSourceHelper.FromSKBitmap(output));
-                if (!ClipboardHelper.TrySetImage(source))
+                if (ClipboardHelper.TrySetImage(source))
+                {
+                    ClearCopiedAnnotation();
+                }
+                else
                 {
                     _logger.LogWarning("複製編輯結果到剪貼簿失敗。");
                 }

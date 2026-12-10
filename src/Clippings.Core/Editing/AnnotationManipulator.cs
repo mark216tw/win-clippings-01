@@ -96,6 +96,70 @@ public static class AnnotationManipulator
         return annotation.Translate(clampedDx, clampedDy);
     }
 
+    public static Annotation OffsetForPaste(
+        Annotation annotation,
+        float dx,
+        float dy,
+        float boundsWidth,
+        float boundsHeight,
+        Vector2? shapeMin = null,
+        Vector2? shapeMax = null)
+    {
+        ArgumentNullException.ThrowIfNull(annotation);
+        if (annotation.Points.Count == 0)
+        {
+            return annotation;
+        }
+
+        float minX;
+        float minY;
+        float maxX;
+        float maxY;
+        if (shapeMin.HasValue && shapeMax.HasValue)
+        {
+            minX = shapeMin.Value.X;
+            minY = shapeMin.Value.Y;
+            maxX = shapeMax.Value.X;
+            maxY = shapeMax.Value.Y;
+        }
+        else
+        {
+            minX = float.MaxValue;
+            minY = float.MaxValue;
+            maxX = float.MinValue;
+            maxY = float.MinValue;
+            foreach (var p in annotation.Points)
+            {
+                if (p.X < minX) minX = p.X;
+                if (p.Y < minY) minY = p.Y;
+                if (p.X > maxX) maxX = p.X;
+                if (p.Y > maxY) maxY = p.Y;
+            }
+        }
+
+        var clampedDx = dx;
+        var clampedDy = dy;
+        if (boundsWidth > 0)
+        {
+            var minAllowedDx = -minX;
+            var maxAllowedDx = boundsWidth - maxX;
+            clampedDx = minAllowedDx <= maxAllowedDx
+                ? Math.Clamp(dx, minAllowedDx, maxAllowedDx)
+                : minAllowedDx;
+        }
+
+        if (boundsHeight > 0)
+        {
+            var minAllowedDy = -minY;
+            var maxAllowedDy = boundsHeight - maxY;
+            clampedDy = minAllowedDy <= maxAllowedDy
+                ? Math.Clamp(dy, minAllowedDy, maxAllowedDy)
+                : minAllowedDy;
+        }
+
+        return annotation.Translate(clampedDx, clampedDy);
+    }
+
     public static Annotation ResizeEndpoint(
         Annotation annotation,
         AnnotationHandle handle,

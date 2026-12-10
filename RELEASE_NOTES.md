@@ -1,3 +1,30 @@
+# Clippings 剪貼簿 2.0.2
+
+## 新增
+
+- 選取中的標註支援物件層級複製、剪下、貼上與快速複製：`Ctrl+C` 複製、`Ctrl+X` 剪下、`Ctrl+V` 貼上、`Ctrl+D` 快速複製。
+- 貼上標註支援跨頁籤與連續貼上遞增偏移，並自動夾在目標畫布範圍內；貼上後自動選取並可復原。
+
+## 修正
+
+- 修正繪製並選取標註圖形後按 `Ctrl+C`／`Ctrl+V` 會將整張圖平面化為新頁籤、導致圖形無法再選取調整的問題。
+- 無選取標註時 `Ctrl+C` 仍複製整張合成圖；`Ctrl+Shift+C` 或工具列「複製」固定複製合成圖並清除內部標註剪貼簿。
+- 外部程式更新系統剪貼簿後，`Ctrl+V` 自動改為從系統剪貼簿開啟新頁籤。
+
+## 下載
+
+- `win-x64`：適用 Intel 或 AMD 64 位元 Windows 電腦。
+- `win-arm64`：適用 ARM64 Windows 電腦。
+
+僅提供 framework-dependent ZIP，請解壓縮後使用。需安裝 [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0)；解壓縮後執行 `Clippings.App.New.exe`。
+
+## SHA-256
+
+- `Clippings-2.0.2-win-x64-framework-dependent.zip`：`C853810727DC0B0CA62055A10ACB7327DF24539D3083076B4E9893D3121EC6C2`
+- `Clippings-2.0.2-win-arm64-framework-dependent.zip`：`7E06D5524734F8A0E916D0604DED45ED837C5F27483B7F75787FA770405D0B51`
+
+---
+
 # Clippings 剪貼簿 2.0.1
 
 ## 修正

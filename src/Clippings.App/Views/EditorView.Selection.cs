@@ -18,6 +18,12 @@ namespace Clippings.App.Views;
 
 public partial class EditorView
 {
+    private const float AnnotationPasteOffset = 16f;
+
+    private static Annotation? s_copiedAnnotation;
+    private static uint s_copiedAnnotationClipboardSequence;
+    private static int s_copiedAnnotationPasteCount;
+
     private bool TryGetActiveAnnotation(out Annotation annotation)
     {
         if (_activeAnnotationIndex >= 0 && _activeAnnotationIndex < _annotations.Count)
@@ -212,6 +218,102 @@ public partial class EditorView
         _annotations[_activeAnnotationIndex] = updated;
         MarkDirty();
         UpdateUndoButtons();
+        CanvasElement.InvalidateVisual();
+    }
+
+    private static void ClearCopiedAnnotation()
+    {
+        s_copiedAnnotation = null;
+        s_copiedAnnotationClipboardSequence = 0;
+        s_copiedAnnotationPasteCount = 0;
+    }
+
+    private bool TryCopyActiveAnnotation()
+    {
+        if (!TryGetActiveAnnotation(out var active))
+        {
+            return false;
+        }
+
+        s_copiedAnnotation = active;
+        s_copiedAnnotationClipboardSequence = ClipboardHelper.GetSequenceNumber();
+        s_copiedAnnotationPasteCount = 0;
+        return true;
+    }
+
+    private bool TryCutActiveAnnotation()
+    {
+        if (!TryCopyActiveAnnotation())
+        {
+            return false;
+        }
+
+        DeleteActiveAnnotation();
+        return true;
+    }
+
+    private bool TryPasteCopiedAnnotation()
+    {
+        if (s_copiedAnnotation is null)
+        {
+            return false;
+        }
+
+        if (ClipboardHelper.GetSequenceNumber() != s_copiedAnnotationClipboardSequence)
+        {
+            ClearCopiedAnnotation();
+            return false;
+        }
+
+        s_copiedAnnotationPasteCount++;
+        var offset = AnnotationPasteOffset * s_copiedAnnotationPasteCount;
+        PasteAnnotation(s_copiedAnnotation, offset, offset);
+        return true;
+    }
+
+    private bool TryDuplicateActiveAnnotation()
+    {
+        if (!TryGetActiveAnnotation(out var active))
+        {
+            return false;
+        }
+
+        PasteAnnotation(active, AnnotationPasteOffset, AnnotationPasteOffset);
+        return true;
+    }
+
+    private void PasteAnnotation(Annotation source, float dx, float dy)
+    {
+        var bounds = AnnotationRenderer.GetAnnotationBounds(source, EditorTypeface);
+        Vector2? shapeMin = AnnotationManipulator.IsLineTool(source.Tool)
+            ? null
+            : new Vector2(bounds.Left, bounds.Top);
+        Vector2? shapeMax = AnnotationManipulator.IsLineTool(source.Tool)
+            ? null
+            : new Vector2(bounds.Right, bounds.Bottom);
+        var pasted = AnnotationManipulator.OffsetForPaste(
+            source,
+            dx,
+            dy,
+            Bitmap.Width,
+            Bitmap.Height,
+            shapeMin,
+            shapeMax);
+
+        PushCurrentSnapshot();
+        if (pasted.Tool == AnnotationTool.Number)
+        {
+            pasted = pasted with { Number = _nextNumber++ };
+        }
+
+        _annotations.Add(pasted);
+        _activeAnnotationIndex = _annotations.Count - 1;
+        _activeDragHandle = AnnotationHandle.None;
+        _dragOriginalAnnotation = null;
+        _dragSnapshotPushed = false;
+        MarkDirty();
+        UpdateUndoButtons();
+        UpdateCanvasCursor();
         CanvasElement.InvalidateVisual();
     }
 

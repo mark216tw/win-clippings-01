@@ -489,11 +489,19 @@ public partial class EditorView
             }
         }
 
-        if (Keyboard.Modifiers == (ModifierKeys.Control | ModifierKeys.Shift) && e.Key == Key.S)
+        if (Keyboard.Modifiers == (ModifierKeys.Control | ModifierKeys.Shift))
         {
-            SaveAsRequested?.Invoke(this, EventArgs.Empty);
-            e.Handled = true;
-            return true;
+            switch (e.Key)
+            {
+                case Key.S:
+                    SaveAsRequested?.Invoke(this, EventArgs.Empty);
+                    e.Handled = true;
+                    return true;
+                case Key.C:
+                    _ = CopyToClipboardAsync();
+                    e.Handled = true;
+                    return true;
+            }
         }
 
         if ((Keyboard.Modifiers & ModifierKeys.Control) != 0 && e.Key is Key.OemPlus or Key.Add)
@@ -530,9 +538,39 @@ public partial class EditorView
                     e.Handled = true;
                     return true;
                 case Key.C:
+                    if (TryCopyActiveAnnotation())
+                    {
+                        e.Handled = true;
+                        return true;
+                    }
+
                     _ = CopyToClipboardAsync();
                     e.Handled = true;
                     return true;
+                case Key.X:
+                    if (TryCutActiveAnnotation())
+                    {
+                        e.Handled = true;
+                        return true;
+                    }
+
+                    break;
+                case Key.V:
+                    if (TryPasteCopiedAnnotation())
+                    {
+                        e.Handled = true;
+                        return true;
+                    }
+
+                    break;
+                case Key.D:
+                    if (TryDuplicateActiveAnnotation())
+                    {
+                        e.Handled = true;
+                        return true;
+                    }
+
+                    break;
                 case Key.S:
                     SaveAsRequested?.Invoke(this, EventArgs.Empty);
                     e.Handled = true;
