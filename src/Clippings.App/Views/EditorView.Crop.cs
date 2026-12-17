@@ -27,6 +27,23 @@ public partial class EditorView
 
         TextOverlay.Clip = new RectangleGeometry(GetImageCanvasRect());
         RenderCropSelection();
+        UpdateImageNavigationVisibility();
+    }
+
+    private void UpdateImageNavigationVisibility()
+    {
+        if (!_initialized || PreviousImageButton is null || NextImageButton is null)
+        {
+            return;
+        }
+
+        var visible = _hasImage && _tool != AnnotationTool.Crop;
+        PreviousImageButton.Visibility = visible && _canNavigatePrevious
+            ? Visibility.Visible
+            : Visibility.Collapsed;
+        NextImageButton.Visibility = visible && _canNavigateNext
+            ? Visibility.Visible
+            : Visibility.Collapsed;
     }
 
     private void RenderCropSelection()

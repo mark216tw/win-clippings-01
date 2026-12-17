@@ -634,6 +634,48 @@
                                  LostMouseCapture="OnCanvasLostMouseCapture"
                                  Cursor="Cross" />
                 <Canvas x:Name="TextOverlay" IsHitTestVisible="False" Background="Transparent" MouseDown="OnTextOverlayMouseDown" />
+                <Button x:Name="PreviousImageButton"
+                        Panel.ZIndex="2"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Center"
+                        Style="{StaticResource ImageNavigationButtonStyle}"
+                        Visibility="Collapsed"
+                        ToolTip="{x:Static strings:AppStrings.PreviousImage}"
+                        AutomationProperties.Name="{x:Static strings:AppStrings.PreviousImage}"
+                        Click="OnPreviousImageClick">
+                    <Viewbox Width="18" Height="18">
+                        <Path Width="18"
+                              Height="18"
+                              Data="M11,2 L5,9 L11,16"
+                              Fill="Transparent"
+                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                              StrokeThickness="2"
+                              StrokeStartLineCap="Round"
+                              StrokeEndLineCap="Round"
+                              StrokeLineJoin="Round" />
+                    </Viewbox>
+                </Button>
+                <Button x:Name="NextImageButton"
+                        Panel.ZIndex="2"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Center"
+                        Style="{StaticResource ImageNavigationButtonStyle}"
+                        Visibility="Collapsed"
+                        ToolTip="{x:Static strings:AppStrings.NextImage}"
+                        AutomationProperties.Name="{x:Static strings:AppStrings.NextImage}"
+                        Click="OnNextImageClick">
+                    <Viewbox Width="18" Height="18">
+                        <Path Width="18"
+                              Height="18"
+                              Data="M7,2 L13,9 L7,16"
+                              Fill="Transparent"
+                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                              StrokeThickness="2"
+                              StrokeStartLineCap="Round"
+                              StrokeEndLineCap="Round"
+                              StrokeLineJoin="Round" />
+                    </Viewbox>
+                </Button>
                 <Canvas x:Name="CropOverlay" Visibility="Collapsed">
                     <Rectangle x:Name="CropSelectionBorder"
                                Stroke="{DynamicResource AccentBrush}"

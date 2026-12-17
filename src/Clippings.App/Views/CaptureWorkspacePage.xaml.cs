@@ -46,6 +46,7 @@ public partial class CaptureWorkspacePage : UserControl
     private bool _isCommittingPendingClose;
     private bool _suppressSelection;
     private bool _initializing = true;
+    private bool _isNavigatingImages;
     private int _selectionVersion;
 
     public CaptureWorkspacePage(
@@ -102,8 +103,11 @@ public partial class CaptureWorkspacePage : UserControl
         editor.OpenImageFromClipboardRequested += OnEditorOpenImageFromClipboardRequested;
         editor.OpenImageFileRequested += OnEditorOpenImageFileRequested;
         editor.ViewInfoChanged += OnEditorViewInfoChanged;
+        editor.PreviousImageRequested += OnEditorPreviousImageRequested;
+        editor.NextImageRequested += OnEditorNextImageRequested;
         EditorHost.Content = editor;
         _editor = editor;
+        UpdateImageNavigationState();
         return editor;
     }
 
@@ -154,6 +158,9 @@ public partial class CaptureWorkspacePage : UserControl
         editor.OpenImageFromClipboardRequested -= OnEditorOpenImageFromClipboardRequested;
         editor.OpenImageFileRequested -= OnEditorOpenImageFileRequested;
         editor.ViewInfoChanged -= OnEditorViewInfoChanged;
+        editor.PreviousImageRequested -= OnEditorPreviousImageRequested;
+        editor.NextImageRequested -= OnEditorNextImageRequested;
+        editor.SetNavigationAvailability(false, false);
         editor.ReleaseResources();
 
         EditorHost.Content = null;
@@ -942,6 +949,39 @@ public partial class CaptureWorkspacePage : UserControl
     private async void OnEditorOpenImageFileRequested(object? sender, EventArgs e)
         => await OpenImageFromFileAsync();
 
+    private async void OnEditorPreviousImageRequested(object? sender, EventArgs e)
+        => await NavigateImageAsync(-1);
+
+    private async void OnEditorNextImageRequested(object? sender, EventArgs e)
+        => await NavigateImageAsync(1);
+
+    private async Task NavigateImageAsync(int offset)
+    {
+        if (_isNavigatingImages || _selectedTab is not { } current)
+        {
+            return;
+        }
+
+        var index = _workspace.Tabs.IndexOf(current);
+        var targetIndex = index + offset;
+        if (index < 0 || targetIndex < 0 || targetIndex >= _workspace.Tabs.Count)
+        {
+            return;
+        }
+
+        _isNavigatingImages = true;
+        UpdateImageNavigationState();
+        try
+        {
+            await SelectTabAsync(_workspace.Tabs[targetIndex]);
+        }
+        finally
+        {
+            _isNavigatingImages = false;
+            UpdateImageNavigationState();
+        }
+    }
+
     private async Task OpenImageFromClipboardAsync()
     {
         await _initialization;
@@ -1049,6 +1089,22 @@ public partial class CaptureWorkspacePage : UserControl
         EditorHost.Visibility = hasTabs ? Visibility.Visible : Visibility.Collapsed;
         EmptyState.Visibility = hasTabs ? Visibility.Collapsed : Visibility.Visible;
         _tabStrip.SetCloseAllEnabled(hasTabs);
+        UpdateImageNavigationState();
+    }
+
+    private void UpdateImageNavigationState()
+    {
+        var editor = _editor;
+        if (editor is null)
+        {
+            return;
+        }
+
+        var index = _selectedTab is null ? -1 : _workspace.Tabs.IndexOf(_selectedTab);
+        var canNavigate = !_isNavigatingImages && index >= 0;
+        editor.SetNavigationAvailability(
+            canNavigate && index > 0,
+            canNavigate && index < _workspace.Tabs.Count - 1);
     }
 
     private readonly record struct PendingClosedTab(WorkspaceTab Tab, int Index, bool WasSelected);

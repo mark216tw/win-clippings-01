@@ -13,6 +13,8 @@
   <data name="WorkspaceOpenFileLocation" xml:space="preserve"><value>開啟檔案位置</value></data>
   <data name="WorkspaceSaveAll" xml:space="preserve"><value>另存全部未儲存頁籤</value></data>
   <data name="WorkspaceTabName" xml:space="preserve"><value>頁籤名稱</value></data>
+  <data name="PreviousImage" xml:space="preserve"><value>上一張</value></data>
+  <data name="NextImage" xml:space="preserve"><value>下一張</value></data>
   <data name="ColorCopiedFormat" xml:space="preserve"><value>已複製色碼 {0}</value></data>
   <data name="SavedAllTabsFormat" xml:space="preserve"><value>已儲存 {0} 個頁籤至 {1}</value></data>
   <data name="NoUnsavedTabs" xml:space="preserve"><value>目前沒有未儲存的頁籤。</value></data>

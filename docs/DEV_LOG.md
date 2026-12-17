@@ -4,6 +4,34 @@
 
 ---
 
+## 2026-12-17 - 擷圖工作區新增半透明上一張／下一張導覽按鈕（v2.0.3）
+
+### 目標
+
+在擷圖工作區瀏覽多張圖片時，提供類似網頁相簿的左右切換圖示，讓使用者不必只依賴頁籤列；按鈕需保持低調透明，不打擾圖片內容。
+
+### 變更
+
+- `App/Styles/Controls.xaml`：新增 `ImageNavigationButtonStyle`，42 DIP 圓形半透明按鈕，預設不透明度 0.32，滑鼠移入、按下或鍵盤聚焦時提高至 0.88～1.0。
+- `App/Views/EditorView.xaml`、`EditorView.xaml.cs`、`EditorView.Crop.cs`：在畫布 `CanvasHost` 加入左右置中的 `PreviousImageButton`、`NextImageButton`；新增 `SetNavigationAvailability` 與 `PreviousImageRequested`／`NextImageRequested` 事件；沒有圖片或裁切工具啟用時自動隱藏。
+- `App/Views/CaptureWorkspacePage.xaml.cs`：接上導覽事件，依目前頁籤索引呼叫既有 `SelectTabAsync` 切換前一張／後一張；新增 `_isNavigatingImages` 防止連續點擊，並在頁籤新增、關閉、切換、還原與暫停至系統匣時更新按鈕狀態。
+- `App/Strings/AppStrings.cs`、`Strings/Resources.resx`、`Strings/Resources.en.resx`：新增「上一張／下一張」與英文 `Previous image／Next image` 字串，用於工具提示與無障礙名稱。
+- `README.md`、`docs/USER_GUIDE.md`：補充操作說明。
+- `Directory.Build.props`：版本由 `2.0.2` 遞增為 `2.0.3`（`FileVersion` 同步為 `2.0.3.0`，`AssemblyVersion` 維持 `2.0.0.0`）。
+
+### 問題與解法
+
+- 箭頭需覆蓋在圖片畫布上，但不能擋住畫布拖曳或裁切操作：按鈕直接放在 `CanvasHost` 的 `CropOverlay` 之前，只佔用左右邊緣的圓形區域，裁切模式時整組隱藏。
+- 切換圖片必須沿用既有的自動暫存與版本檢查：導覽僅呼叫 `SelectTabAsync`，不另外複製切換邏輯，並以 `_isNavigatingImages` 避免載入期間重複觸發。
+
+### 待辦
+
+- 尚未進行實際 GUI 互動驗證（僅完成編譯與單元測試）。
+
+### 日期與版本
+
+- 2026-12-17，v2.0.3。
+
 ## 2026-12-10 - 支援標註物件複製／剪下／貼上／快速複製，修正繪製圖形後 Ctrl+C／Ctrl+V 變為平面圖檔（v2.0.2）
 
 ### 目標

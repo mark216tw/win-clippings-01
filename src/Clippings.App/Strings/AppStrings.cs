@@ -20,6 +20,8 @@ public static class AppStrings
     public static string WorkspaceOpenFileLocation => Get("WorkspaceOpenFileLocation", "開啟檔案位置");
     public static string WorkspaceSaveAll => Get("WorkspaceSaveAll", "另存全部未儲存頁籤");
     public static string WorkspaceTabName => Get("WorkspaceTabName", "頁籤名稱");
+    public static string PreviousImage => Get("PreviousImage", "上一張");
+    public static string NextImage => Get("NextImage", "下一張");
     public static string ColorCopiedFormat => Get("ColorCopiedFormat", "已複製色碼 {0}");
     public static string SavedAllTabsFormat => Get("SavedAllTabsFormat", "已儲存 {0} 個頁籤至 {1}");
     public static string NoUnsavedTabs => Get("NoUnsavedTabs", "目前沒有未儲存的頁籤。");

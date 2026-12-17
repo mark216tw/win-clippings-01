@@ -78,6 +78,8 @@ public partial class EditorView : UserControl
     private int _nextNumber = 1;
     private bool _initialized;
     private bool _hasImage;
+    private bool _canNavigatePrevious;
+    private bool _canNavigateNext;
 
     public EditorView(ILoggerFactory loggerFactory)
     {
@@ -141,6 +143,10 @@ public partial class EditorView : UserControl
 
     public event EventHandler? ViewInfoChanged;
 
+    public event EventHandler? PreviousImageRequested;
+
+    public event EventHandler? NextImageRequested;
+
     public bool IsDirty { get; private set; }
 
     public bool HasImage => _hasImage;
@@ -155,6 +161,13 @@ public partial class EditorView : UserControl
 
     public string ZoomToolTip => string.Format(CultureInfo.CurrentCulture, AppStrings.PixelZoomToolTipFormat,
         _zoom * 100, _zoom * VisualTreeHelper.GetDpi(CanvasElement).DpiScaleX * 100);
+
+    public void SetNavigationAvailability(bool canPrevious, bool canNext)
+    {
+        _canNavigatePrevious = canPrevious;
+        _canNavigateNext = canNext;
+        UpdateImageNavigationVisibility();
+    }
 
     public void SetTabBar(UIElement content)
     {
@@ -584,8 +597,15 @@ public partial class EditorView : UserControl
 
         UpdateCanvasCursor();
         UpdateToolVisuals();
+        UpdateImageNavigationVisibility();
         CanvasElement?.InvalidateVisual();
     }
+
+    private void OnPreviousImageClick(object sender, RoutedEventArgs e)
+        => PreviousImageRequested?.Invoke(this, EventArgs.Empty);
+
+    private void OnNextImageClick(object sender, RoutedEventArgs e)
+        => NextImageRequested?.Invoke(this, EventArgs.Empty);
 
     private void UpdateToolVisuals()
     {

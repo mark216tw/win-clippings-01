@@ -13,6 +13,8 @@
   <data name="WorkspaceOpenFileLocation" xml:space="preserve"><value>Open File Location</value></data>
   <data name="WorkspaceSaveAll" xml:space="preserve"><value>Save All Unsaved Tabs</value></data>
   <data name="WorkspaceTabName" xml:space="preserve"><value>Tab Name</value></data>
+  <data name="PreviousImage" xml:space="preserve"><value>Previous image</value></data>
+  <data name="NextImage" xml:space="preserve"><value>Next image</value></data>
   <data name="ColorCopiedFormat" xml:space="preserve"><value>Copied color {0}</value></data>
   <data name="SavedAllTabsFormat" xml:space="preserve"><value>Saved {0} tab(s) to {1}</value></data>
   <data name="NoUnsavedTabs" xml:space="preserve"><value>No unsaved tabs.</value></data>
